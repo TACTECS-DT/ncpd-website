@@ -1,0 +1,30 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+
+<!-- wp:group {"tagName":"main","anchor":"main","className":"ncpd-wrap ncpd-plain","layout":{"type":"default"}} -->
+<main id="main" class="wp-block-group ncpd-wrap ncpd-plain">
+<!-- wp:heading {"level":1} -->
+<h1 class="wp-block-heading">آخر المنشورات</h1>
+<!-- /wp:heading -->
+<!-- wp:query {"queryId":1,"query":{"inherit":true,"perPage":10}} -->
+<div class="wp-block-query">
+<!-- wp:post-template -->
+<!-- wp:post-title {"level":2,"isLink":true,"fontSize":"card"} /-->
+<!-- wp:post-date {"fontSize":"small","textColor":"muted"} /-->
+<!-- wp:post-excerpt /-->
+<!-- /wp:post-template -->
+<!-- wp:query-pagination {"layout":{"type":"flex","justifyContent":"center"}} -->
+<!-- wp:query-pagination-previous /-->
+<!-- wp:query-pagination-numbers /-->
+<!-- wp:query-pagination-next /-->
+<!-- /wp:query-pagination -->
+<!-- wp:query-no-results -->
+<!-- wp:paragraph -->
+<p>لا يوجد محتوى منشور هنا حتى الآن.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:query-no-results -->
+</div>
+<!-- /wp:query -->
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->
