@@ -1,29 +1,35 @@
-<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+<!-- wp:template-part {"slug":"header","tagName":"div"} /-->
 
-<!-- wp:group {"tagName":"main","anchor":"main","className":"ncpd-wrap ncpd-plain","layout":{"type":"default"}} -->
-<main id="main" class="wp-block-group ncpd-wrap ncpd-plain">
-<!-- wp:query-title {"type":"archive","level":1,"showPrefix":false} /-->
-<!-- wp:term-description /-->
-<!-- wp:query {"queryId":1,"query":{"inherit":true,"perPage":10}} -->
-<div class="wp-block-query">
-<!-- wp:post-template -->
-<!-- wp:post-title {"level":2,"isLink":true,"fontSize":"card"} /-->
-<!-- wp:post-date {"fontSize":"small","textColor":"muted"} /-->
+<!-- wp:group {"tagName":"main","anchor":"main"} -->
+<main id="main" class="wp-block-group"><!-- wp:ncpd/page-head /-->
+
+<!-- wp:group {"tagName":"section","className":"section"} -->
+<section class="wp-block-group section"><!-- wp:group {"className":"wrap"} -->
+<div class="wp-block-group wrap"><!-- wp:query {"queryId":1,"query":{"inherit":true,"perPage":10}} -->
+<div class="wp-block-query"><!-- wp:post-template -->
+<!-- wp:post-title {"level":2,"isLink":true} /-->
+
+<!-- wp:post-date /-->
+
 <!-- wp:post-excerpt /-->
 <!-- /wp:post-template -->
-<!-- wp:query-pagination {"layout":{"type":"flex","justifyContent":"center"}} -->
+
+<!-- wp:query-pagination -->
 <!-- wp:query-pagination-previous /-->
+
 <!-- wp:query-pagination-numbers /-->
+
 <!-- wp:query-pagination-next /-->
 <!-- /wp:query-pagination -->
+
 <!-- wp:query-no-results -->
 <!-- wp:paragraph -->
 <p>لا يوجد محتوى منشور هنا حتى الآن.</p>
 <!-- /wp:paragraph -->
-<!-- /wp:query-no-results -->
-</div>
-<!-- /wp:query -->
-</main>
+<!-- /wp:query-no-results --></div>
+<!-- /wp:query --></div>
+<!-- /wp:group --></section>
+<!-- /wp:group --></main>
 <!-- /wp:group -->
 
-<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->
+<!-- wp:template-part {"slug":"footer","tagName":"div"} /-->

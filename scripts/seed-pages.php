@@ -49,14 +49,14 @@ $tree = array(
 		array( 'faq', 'الأسئلة الشائعة والاستعلامات', 'الاستعلام عن تكافل وكرامة والكشف الطبي' ),
 	) ),
 	array( 'media', 'المركز الإعلامي', array(
-		array( 'news', 'الأخبار الصحفية', 'آخر الأخبار والمستجدات الصحفية للمجلس' ),
+		array( 'news', 'أخبار المجلس وفعالياته', 'آخر الأخبار والمستجدات الصحفية للمجلس' ),
 		array( 'gallery', 'المكتبة المرئية', 'صور وفيديوهات من فعاليات وأنشطة المجلس' ),
 		array( 'events', 'المؤتمرات والفعاليات', 'الفعاليات معروضة ومرتبطة بتواريخها' ),
 		array( 'articles', 'مقالات', 'مقالات دورية ونشر الدراسات والبحوث' ),
 		array( 'appearances', 'مشاركات المجلس', 'مشاركات إعلامية عامة للمجلس في المحافل المختلفة' ),
 	) ),
 	array( 'contact', 'اتصل بنا', array(
-		array( 'contact-details', 'بيانات التواصل ومواعيد العمل', 'الهاتف والخط الساخن والبريد ومواعيد العمل الرسمية' ),
+		array( 'contact-details', 'بيانات التواصل ومواعيد العمل', 'الهاتف والخط الساخن والبريد ومواعيد العمل الرسمية وحسابات المجلس على التواصل الاجتماعي' ),
 		array( 'contact-form', 'نموذج المراسلة الإلكتروني', 'نموذج تواصل مباشر لإرسال الاستفسارات' ),
 		array( 'branches-map', 'فروع المجلس على الخريطة', 'خريطة تفاعلية توضّح مواقع فروع المجلس' ),
 		array( 'social', 'تابعنا على التواصل الاجتماعي', 'روابط موحّدة ومعتمدة لقنوات المجلس الرسمية' ),
@@ -111,6 +111,23 @@ foreach ( $legal as $i => list( $slug, $title ) ) {
 	update_post_meta( $id, '_ncpd_legal', 1 );
 }
 
+// Pages whose body is a theme block (the wireframe's contact pages). Only fills empty pages.
+$blocks = array(
+	'contact/contact-details' => '<!-- wp:ncpd/contact-info /-->',
+	'contact/contact-form'    => '<!-- wp:ncpd/contact-form /-->',
+	'contact/branches-map'    => '<!-- wp:ncpd/branches-map /-->',
+);
+$fill = static function ( $id, $content ) {
+	if ( $id && '' === trim( get_post_field( 'post_content', $id ) ) ) {
+		wp_update_post( array( 'ID' => $id, 'post_content' => $content ) );
+		WP_CLI::log( 'filled ' . get_page_uri( $id ) );
+	}
+};
+foreach ( $blocks as $path => $content ) {
+	$p = get_page_by_path( $path );
+	$fill( $p ? $p->ID : 0, $content );
+}
+
 /* ───────── English translations (Polylang) ───────── */
 
 if ( ! function_exists( 'pll_set_post_language' ) ) {
@@ -154,13 +171,13 @@ $en = array(
 	'sign-language' => array( 'Sign-Language Interpretation Requests', 'Request interpretation for events and content' ),
 	'faq' => array( 'FAQ & Enquiries', 'Takaful & Karama and medical assessment enquiries' ),
 	'media' => array( 'Media Centre', '' ),
-	'news' => array( 'Press News', 'Latest news and press updates' ),
+	'news' => array( 'Council News & Events', 'Latest news and press updates' ),
 	'gallery' => array( 'Media Library', 'Photos and videos from Council activities' ),
 	'events' => array( 'Conferences & Events', 'Events listed and linked to their dates' ),
 	'articles' => array( 'Articles', 'Periodic articles, studies and research' ),
 	'appearances' => array( 'Council Appearances', 'Public media participation of the Council' ),
 	'contact' => array( 'Contact Us', '' ),
-	'contact-details' => array( 'Contact Details & Hours', 'Phone, hotline, email and official working hours' ),
+	'contact-details' => array( 'Contact Details & Hours', "Phone, hotline, email, official working hours and the Council's social media accounts" ),
 	'contact-form' => array( 'Online Contact Form', 'Send an enquiry directly to the Council' ),
 	'branches-map' => array( 'Branches on the Map', 'An interactive map of Council branch locations' ),
 	'social' => array( 'Follow Us', 'Unified, verified official channels' ),
@@ -223,6 +240,11 @@ foreach ( get_pages( array( 'parent' => 0, 'lang' => '' ) ) as $top ) {
 	foreach ( get_pages( array( 'parent' => $top->ID, 'lang' => '' ) ) as $child ) {
 		$translate( $child->ID, $en_top );
 	}
+}
+
+foreach ( $blocks as $path => $content ) {
+	$p = get_page_by_path( $path );
+	$fill( $p ? (int) pll_get_post( $p->ID, 'en' ) : 0, $content );
 }
 
 WP_CLI::success( 'Sitemap pages in place (AR + EN).' );

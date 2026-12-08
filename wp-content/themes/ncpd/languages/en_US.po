@@ -1,41 +1,47 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: en_US\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "تخطَّ إلى المحتوى الرئيسي"
+msgid "انتقل إلى المحتوى الرئيسي"
 msgstr "Skip to main content"
-
-msgid "٩:٣٠ ص – ٣:٣٠ م"
-msgstr "09:30 – 15:30"
 
 msgid "ميدان سراي القبة أمام محطة مترو سراي القبة — القاهرة"
 msgstr "Saray El-Qobba Square, opposite Saray El-Qobba metro station — Cairo"
 
-msgid "لغة الموقع"
-msgstr "Site language"
+msgid "المجلس القومي للأشخاص ذوي الإعاقة — الرئيسية"
+msgstr "National Council for Persons with Disabilities — Home"
 
-msgid "شعار المجلس القومي للأشخاص ذوي الإعاقة"
-msgstr "National Council for Persons with Disabilities logo"
+msgid "المجلس القومي"
+msgstr "National Council"
 
-msgid "الخط الساخن"
-msgstr "Hotline"
+msgid "للأشخاص ذوي الإعاقة"
+msgstr "for Persons with Disabilities"
 
-msgid "قريبًا"
-msgstr "Coming soon"
+msgid "حجم الخط"
+msgstr "Text size"
 
-msgid "خريطة الخدمات"
-msgstr "Services map"
+msgid "تكبير الخط"
+msgstr "Increase text size"
 
-msgid "أدوات الإتاحة"
-msgstr "Accessibility tools"
+msgid "تصغير الخط"
+msgstr "Decrease text size"
 
-msgid "اسأل المجلس"
-msgstr "Ask the Council"
+msgid "طريقة العرض"
+msgstr "Display"
+
+msgid "تباين عالٍ"
+msgstr "High contrast"
+
+msgid "اللغة"
+msgstr "Language"
+
+msgid "لغة الإشارة"
+msgstr "Sign language"
 
 msgid "ابحث في الموقع"
 msgstr "Search the site"
 
-msgid "ابحث في الموقع…"
-msgstr "Search the site…"
+msgid "ادخل كلمة البحث"
+msgstr "Enter search terms"
 
 msgid "بحث"
 msgstr "Search"
@@ -43,221 +49,272 @@ msgstr "Search"
 msgid "تسجيل شكوى"
 msgstr "File a complaint"
 
+msgid "القائمة"
+msgstr "Menu"
+
 msgid "القائمة الرئيسية"
 msgstr "Main menu"
 
-msgid "قائمة الموقع"
-msgstr "Site menu"
+msgid "أدوات الإتاحة"
+msgstr "Accessibility tools"
 
-msgid "إغلاق"
-msgstr "Close"
+msgid "إعادة ضبط كل الأدوات"
+msgstr "Reset all tools"
 
-msgid "تباين عالٍ"
-msgstr "High contrast"
+msgid "إغلاق أدوات الإتاحة"
+msgstr "Close accessibility tools"
 
-msgid "خط تحت الروابط"
-msgstr "Underline links"
+msgid "إعدادات مسبقة للاختيار"
+msgstr "Ready-made presets"
 
-msgid "إيقاف الحركة"
-msgstr "Stop motion"
+msgid "ضعف البصر"
+msgstr "Low vision"
 
-msgid "تباعد أسطر أوسع"
-msgstr "Wider line spacing"
+msgid "عسر القراءة"
+msgstr "Dyslexia"
 
-msgid "مسطرة قراءة"
-msgstr "Reading ruler"
+msgid "حساسية الحركة"
+msgstr "Motion sensitivity"
 
-msgid "اختر ما يناسب راحتك في القراءة — الإعدادات تُطبَّق فورًا وتُحفظ في متصفحك."
-msgstr "Choose what makes reading comfortable — settings apply instantly and are saved in your browser."
+msgid "تشتت الانتباه"
+msgstr "Attention difficulties"
 
-msgid "حجم الخط"
-msgstr "Text size"
+msgid "يمكنك تقديم شكواك إلكترونيًا من خلال %1$s، أو الاتصال بالخط الساخن %2$s. ستحصل على رقم لمتابعة الشكوى."
+msgstr "You can file your complaint online through the %1$s, or call the hotline %2$s. You will receive a reference number to track it."
 
-msgid "العرض والتباين"
-msgstr "Display & contrast"
+msgid "منظومة الشكاوى والحماية"
+msgstr "Complaints & Protection System"
 
-msgid "مُفعّل"
-msgstr "On"
+msgid "للتواصل مع أحد ممثلي المجلس: الخط الساخن %1$s، أو البريد %2$s، من ٩:٣٠ صباحًا حتى ٣:٣٠ مساءً. كل الوسائل في صفحة %3$s."
+msgstr "To reach a Council representative: hotline %1$s, or email %2$s, from 9:30 am to 3:30 pm. All channels are on the %3$s page."
 
-msgid "معطّل"
-msgstr "Off"
+msgid "بيانات التواصل"
+msgstr "Contact details"
 
-msgid "إعادة الضبط إلى الافتراضي"
-msgstr "Reset to default"
+msgid "تفاصيل الشروط والمستندات وخطوات استخراج بطاقة الخدمات المتكاملة ستكون متاحة في قسم %1$s. للاستفسار الآن: الخط الساخن %2$s."
+msgstr "Conditions, documents and steps for the integrated services card will be available in %1$s. For enquiries now: hotline %2$s."
 
-msgid "طلب ترجمة بلغة الإشارة"
+msgid "الأسئلة الشائعة والاستعلامات"
+msgstr "FAQ & Enquiries"
+
+msgid "شكرًا لسؤالك. سيتم ربط المساعد بقاعدة معرفة المجلس لاحقًا. للمساعدة العاجلة اتصل بالخط الساخن %s."
+msgstr "Thank you for your question. The assistant will be connected to the Council's knowledge base later. For urgent help call the hotline %s."
+
+msgid "المساعد الذكي — اسألنا"
+msgstr "Smart assistant — ask us"
+
+msgid "المساعد الذكي"
+msgstr "Smart assistant"
+
+msgid "متاح للإجابة عن استفساراتك"
+msgstr "Here to answer your questions"
+
+msgid "إغلاق المحادثة"
+msgstr "Close chat"
+
+msgid "أهلًا بك في المجلس القومي للأشخاص ذوي الإعاقة. كيف يمكنني مساعدتك؟ اختر سؤالًا من القائمة أو اكتب سؤالك."
+msgstr "Welcome to the National Council for Persons with Disabilities. How can I help? Choose a question from the list or type your own."
+
+msgid "أسئلة شائعة"
+msgstr "Common questions"
+
+msgid "كيفية تقديم شكوى"
+msgstr "How to file a complaint"
+
+msgid "كيفية التواصل مع أحد ممثلي المجلس"
+msgstr "How to contact a Council representative"
+
+msgid "كيفية استخراج بطاقة الخدمات"
+msgstr "How to get the services card"
+
+msgid "اكتب سؤالك"
+msgstr "Type your question"
+
+msgid "اكتب سؤالك هنا…"
+msgstr "Type your question here…"
+
+msgid "إرسال"
+msgstr "Send"
+
+msgid "Enter للإرسال · Shift+Enter لسطر جديد"
+msgstr "Enter to send · Shift+Enter for a new line"
+
+msgid "عن المجلس"
+msgstr "About the Council"
+
+msgid "الرؤية والرسالة"
+msgstr "Vision & mission"
+
+msgid "تشكيل المجلس"
+msgstr "Council composition"
+
+msgid "البرامج والمشروعات"
+msgstr "Programmes & projects"
+
+msgid "التقارير السنوية"
+msgstr "Annual reports"
+
+msgid "روابط سريعة"
+msgstr "Quick links"
+
+msgid "الخدمات الإلكترونية"
+msgstr "E-services"
+
+msgid "التشريعات والإطار القانوني"
+msgstr "Legislation & legal framework"
+
+msgid "إصدارات وأدلة"
+msgstr "Publications & guides"
+
+msgid "المركز الإعلامي"
+msgstr "Media centre"
+
+msgid "الإتاحة"
+msgstr "Accessibility"
+
+msgid "بيان إتاحة الموقع"
+msgstr "Website accessibility statement"
+
+msgid "أبلغ عن مشكلة في الإتاحة"
+msgstr "Report an accessibility problem"
+
+msgid "خريطة الموقع"
+msgstr "Sitemap"
+
+msgid "شعار المجلس القومي للأشخاص ذوي الإعاقة"
+msgstr "National Council for Persons with Disabilities logo"
+
+msgid "المجلس القومي للأشخاص ذوي الإعاقة"
+msgstr "National Council for Persons with Disabilities"
+
+msgid "الخط الساخن"
+msgstr "Hotline"
+
+msgid "سياسة الخصوصية"
+msgstr "Privacy policy"
+
+msgid "شروط الاستخدام"
+msgstr "Terms of use"
+
+msgid "حقوقك وخدماتك في مكان واحد"
+msgstr "Your rights and services in one place"
+
+msgid "اعرف حقوقك وفق القانون، وقدّم طلبك أو شكواك، وتابع ما يقدمه المجلس للأشخاص ذوي الإعاقة وأسرهم في كل المحافظات."
+msgstr "Know your rights under the law, submit a request or complaint, and follow what the Council offers persons with disabilities and their families in every governorate."
+
+msgid "ابحث عن خدمة أو قانون أو خبر"
+msgstr "Search for a service, law or news item"
+
+msgid "عمليات بحث شائعة"
+msgstr "Popular searches"
+
+msgid "بطاقة الخدمات المتكاملة"
+msgstr "Integrated services card"
+
+msgid "الإعفاء الجمركي"
+msgstr "Customs exemption"
+
+msgid "نسبة الـ٥٪ في التوظيف"
+msgstr "The 5% employment quota"
+
+msgid "القانون ١٠ لسنة ٢٠١٨"
+msgstr "Law 10 of 2018"
+
+msgid "ترجمة الصفحة بلغة الإشارة"
+msgstr "This page in sign language"
+
+msgid "فيديو ترجمة هذه الصفحة بلغة الإشارة المصرية قيد الإعداد، وسيُنشر هنا مع ترجمة نصية."
+msgstr "An Egyptian Sign Language video of this page is being prepared and will be published here with captions."
+
+msgid "اطلب ترجمة بلغة الإشارة"
 msgstr "Request sign-language interpretation"
 
-msgid "بيان الإتاحة"
-msgstr "Accessibility statement"
+msgid "شخص ذو إعاقة"
+msgstr "Person with a disability"
 
-msgid "دعم هاتفي مباشر:"
-msgstr "Direct phone support:"
+msgid "حقوقك، خدماتك، وفرص العمل"
+msgstr "Your rights, services and job opportunities"
 
-msgid "الكشف الطبي للحصول على بطاقة إثبات الإعاقة والخدمات المتكاملة"
-msgstr "Medical assessment for the disability ID card and integrated services"
+msgid "أسرة أو مقدم رعاية"
+msgstr "Family or caregiver"
 
-msgid "الكشف الطبي لطالبي الحصول على سيارة معفاة من الجمارك"
-msgstr "Medical assessment for customs-exempt vehicles"
+msgid "الدعم والإرشاد والتعليم الدامج"
+msgstr "Support, guidance and inclusive education"
 
-msgid "حجز موعد لإجراء التقييم الطبي للحصول على معاش كرامة"
-msgstr "Book a medical assessment for the Karama pension"
+msgid "جهة عمل أو مؤسسة"
+msgstr "Employer or organisation"
 
-msgid "عن المجلس والتشريعات"
-msgstr "About & legislation"
+msgid "التوظيف وإتاحة بيئة العمل"
+msgstr "Employment and accessible workplaces"
 
-msgid "الخدمات والمركز الإعلامي"
-msgstr "Services & media centre"
+msgid "باحث أو إعلامي"
+msgstr "Researcher or journalist"
 
-msgid "أهم الروابط"
-msgstr "Key links"
+msgid "التقارير والإحصاءات والأخبار"
+msgstr "Reports, statistics and news"
 
-msgid "روابط قانونية"
-msgstr "Legal links"
+msgid "ابدأ من حيث أنت"
+msgstr "Start where you are"
 
-msgid "حالة تدخل سريع ودعم قانوني مباشر"
-msgstr "Rapid interventions & direct legal support"
+msgid "مسارات حسب المستخدم"
+msgstr "Paths by audience"
 
-msgid "التمكين الاقتصادي والتدريب"
-msgstr "Economic empowerment & training"
+msgid "الشروط والمستندات وأماكن التقديم"
+msgstr "Conditions, documents and where to apply"
 
-msgid "تقييم الإتاحة المكانية"
-msgstr "Spatial accessibility assessments"
+msgid "التفاصيل"
+msgstr "Details"
 
-msgid "التوعية المجتمعية المباشرة"
-msgstr "Direct community awareness"
+msgid "تقديم شكوى أو بلاغ"
+msgstr "File a complaint or report"
 
-msgid "غير منشور"
-msgstr "Not published"
+msgid "عند التعرض لتمييز أو تعذر الحصول على حق"
+msgstr "If you faced discrimination or could not obtain a right"
 
-msgid "المصدر: %1$s · %2$s"
-msgstr "Source: %1$s · %2$s"
+msgid "قدّم الآن"
+msgstr "Apply now"
 
-msgid "بانتظار الرقم الموثّق ومصدره"
-msgstr "Awaiting the documented figure and its source"
+msgid "الإعفاء الجمركي للسيارات المجهزة"
+msgstr "Customs exemption for adapted vehicles"
 
-msgid "الرئيسية"
-msgstr "Home"
+msgid "خطوات الطلب والجهات المختصة"
+msgstr "Application steps and competent authorities"
 
-msgid "مسار التنقل"
-msgstr "Breadcrumb"
+msgid "التوظيف ونسبة الـ٥٪"
+msgstr "Employment and the 5% quota"
 
-msgid "في هذا القسم"
-msgstr "In this section"
+msgid "فرص العمل المتاحة وحقوقك عند التعيين"
+msgstr "Available jobs and your rights when hired"
 
-msgid "تحتاج مساعدة؟"
-msgstr "Need help?"
+msgid "الاستشارات القانونية"
+msgstr "Legal advice"
 
-msgid "لم يُنشر محتوى هذا القسم بعد"
-msgstr "This section has no published content yet"
+msgid "اسأل عن حقك واحصل على رد مكتوب"
+msgstr "Ask about your right and get a written reply"
 
-msgid "نعمل على إعداد هذه الصفحة. للاستفسار تواصل معنا على الخط الساخن"
-msgstr "We are preparing this page. For enquiries, call the hotline"
+msgid "اطلب استشارة"
+msgstr "Request advice"
 
-msgid "أو عبر البريد"
-msgstr "or email"
+msgid "دليل الخدمات بالمحافظات"
+msgstr "Services directory by governorate"
 
-msgid "أجندة الفعاليات"
-msgstr "Events agenda"
+msgid "مكاتب وجهات الخدمة الأقرب إليك"
+msgstr "The nearest service offices and providers"
 
-msgid "تعرف على خريطة الفعاليات، وورش العمل، والمشاركات المحلية والدولية. خطوة بخطوة، نوثق هنا مسيرة العمل الميداني والتطوير المؤسسي لخدمة قضايا الأشخاص ذوي الإعاقة في كافة القطاعات."
-msgstr "Explore the map of events, workshops and local and international participation. Step by step, we document field work and institutional development serving disability issues across every sector."
+msgid "ابحث في الدليل"
+msgstr "Search the directory"
 
-msgid "لا توجد فعاليات قادمة منشورة"
-msgstr "No upcoming events published"
+msgid "الخدمات الأكثر طلبًا"
+msgstr "Most requested services"
 
-msgid "تُعرض كل فعالية بتاريخها ومكانها ووسائل الإتاحة المتوفرة (لغة إشارة · ترجمة نصية · إتاحة مكانية) فور إعلانها."
-msgstr "Each event is listed with its date, venue and available accessibility (sign language · captions · physical access) as soon as it is announced."
+msgid "كل الخدمات"
+msgstr "All services"
 
-msgid "تقديم شكوى"
-msgstr "File a complaint"
+msgid "أخبار المجلس"
+msgstr "Council news"
 
-msgid "واقعة أو انتهاك حقوق يحتاج تدخلًا ومتابعة قانونية"
-msgstr "An incident or rights violation that needs intervention and legal follow-up"
-
-msgid "إرسال استفسار"
-msgstr "Send an enquiry"
-
-msgid "سؤال عن خدمة أو إجراء أو مستند دون واقعة"
-msgstr "A question about a service, procedure or document"
-
-msgid "متابعة طلب"
-msgstr "Track a request"
-
-msgid "بالرقم المرجعي والرقم القومي"
-msgstr "With your reference number and national ID"
-
-msgid "قواعد البيانات"
-msgstr "Databases"
-
-msgid "قواعد بيانات وإحصاءات الأشخاص ذوي الإعاقة"
-msgstr "Disability databases and official statistics"
-
-msgid "بوابة الشكاوى والمناصرة القانونية"
-msgstr "Complaints & Legal Advocacy portal"
-
-msgid "متابعة حالة الشكوى"
-msgstr "Track a complaint"
-
-msgid "المنصة الوطنية لبيانات الأشخاص ذوي الإعاقة"
-msgstr "National Platform for Disability Data"
-
-msgid "بوابة شركاء التنمية: سجل منظمات المجتمع المدني وOPDs"
-msgstr "Development Partners: CSO & OPD registry"
-
-msgid "بوابة شركاء التمكين: احتياجات سوق العمل"
-msgstr "Empowerment Partners: labour-market needs"
-
-msgid "بوابة الرصد الحكومي: رصد أوضاع وتدخلات الدولة"
-msgstr "Government monitoring portal"
-
-msgid "بوابة الرصد الأهلي: تدخلات مؤسسات المجتمع المدني"
-msgstr "Civil-society monitoring portal"
-
-msgid "التقييم الميداني للإتاحة الشاملة — المرصد الوطني"
-msgstr "Accessibility field assessment — national observatory"
-
-msgid "مبادرة «اكتشفني» لتنمية المواهب"
-msgstr "“Ektshefny” talent initiative"
-
-msgid "الخدمات الإلكترونية المتاحة"
-msgstr "Available e-services"
-
-msgid "ابدأ الآن"
-msgstr "Start now"
-
-msgid "بوابات المجلس الإلكترونية"
-msgstr "Council e-portals"
-
-msgid "إحصائيات وأرقام"
-msgstr "Statistics & figures"
-
-msgid "يُنشر كل رقم مع مصدره وفترة قياسه وتاريخ تحديثه."
-msgstr "Every figure is published with its source, measurement period and update date."
-
-msgid "إرادة تبني ... وقدرات تبدع"
-msgstr "Will that builds … abilities that create"
-
-msgid "معًا نحو وطن دامج يحترم التنوع ويصون الكرامة"
-msgstr "Together towards an inclusive nation that respects diversity and safeguards dignity"
-
-msgid "نستقبل شكاوى واستفسارات الأشخاص ذوي الإعاقة وأسرهم على مستوى الجمهورية، ونقود خارطة الطريق القومية للتمكين، ونصدر معايير الإتاحة، ونمثل مصر في المحافل الدولية."
-msgstr "We receive complaints and enquiries from persons with disabilities and their families nationwide, lead the national empowerment roadmap, issue accessibility standards, and represent Egypt in international forums."
-
-msgid "تعرف على مشروعاتنا ←"
-msgstr "Explore our projects →"
-
-msgid "مواعيد العمل الرسمية"
-msgstr "Official hours"
-
-msgid "آخر الأخبار"
-msgstr "Latest news"
-
-msgid "كل الأخبار ←"
-msgstr "All news →"
-
-msgid "تابع أحدث التطورات، والقرارات التشريعية، والجهود الوطنية الحثيثة الرامية إلى تعزيز حقوق الأشخاص ذوي الإعاقة، وتوفير تكافؤ الفرص في مجتمع داعم يحترم التنوع ويصون الكرامة، تماشيًا مع أهداف رؤية مصر 2030."
-msgstr "Follow the latest developments, legislative decisions and national efforts to advance the rights of persons with disabilities and equal opportunity in a supportive society that respects diversity and safeguards dignity, in line with Egypt Vision 2030."
+msgid "كل الأخبار"
+msgstr "All news"
 
 msgid "لا توجد أخبار منشورة بعد"
 msgstr "No news published yet"
@@ -265,104 +322,176 @@ msgstr "No news published yet"
 msgid "تظهر هنا أحدث أخبار المجلس فور نشرها."
 msgstr "The Council's latest news appears here as soon as it is published."
 
-msgid "وزارة التضامن الاجتماعي"
-msgstr "Ministry of Social Solidarity"
+msgid "الفعاليات القادمة"
+msgstr "Upcoming events"
 
-msgid "وزارة التخطيط والتنمية الاقتصادية"
-msgstr "Ministry of Planning & Economic Development"
+msgid "لا توجد فعاليات معلنة حاليًا. تُنشر الفعاليات القادمة هنا فور الإعلان عنها."
+msgstr "No events announced at the moment. Upcoming events appear here as soon as they are announced."
 
-msgid "وزارة الصحة والسكان"
-msgstr "Ministry of Health & Population"
+msgid "تعرضت لتمييز أو تعذّر عليك الحصول على خدمة؟"
+msgstr "Faced discrimination or could not get a service?"
 
-msgid "وزارة الخارجية"
-msgstr "Ministry of Foreign Affairs"
+msgid "المجلس يستقبل الشكاوى ويتابعها مع الجهات المعنية."
+msgstr "The Council receives complaints and follows them up with the relevant authorities."
 
-msgid "وزارة التربية والتعليم والتعليم الفني"
-msgstr "Ministry of Education & Technical Education"
+msgid "قدّم شكوى"
+msgstr "File a complaint"
 
-msgid "وزارة التعليم العالي والبحث العلمي"
-msgstr "Ministry of Higher Education & Scientific Research"
+msgid "الخط الساخن:"
+msgstr "Hotline:"
 
-msgid "مركز المعلومات ودعم اتخاذ القرار"
-msgstr "Information & Decision Support Centre"
+msgid "وسائل التواصل الأخرى"
+msgstr "Other ways to reach us"
 
-msgid "يونيسيف"
-msgstr "UNICEF"
+msgid "جهات ذات صلة"
+msgstr "Related bodies"
 
-msgid "منظمة العمل الدولية"
-msgstr "International Labour Organization"
+msgid "الصفحة غير موجودة"
+msgstr "Page not found"
 
-msgid "برنامج الأمم المتحدة الإنمائي UNDP"
-msgstr "UNDP"
+msgid "نتائج البحث عن: %s"
+msgstr "Search results for: %s"
 
-msgid "البنك الدولي"
-msgstr "World Bank"
+msgid "آخر المنشورات"
+msgstr "Latest posts"
 
-msgid "الاتحاد الأوروبي"
-msgstr "European Union"
+msgid "مسار التنقل"
+msgstr "Breadcrumb"
 
-msgid "الوكالة الإيطالية للتعاون الإنمائي"
-msgstr "Italian Agency for Development Cooperation"
+msgid "الرئيسية"
+msgstr "Home"
 
-msgid "شركاء التنمية"
-msgstr "Development partners"
+msgid "لم نعثر على هذه الصفحة"
+msgstr "We couldn't find this page"
 
-msgid "نعتز بشراكاتنا الاستراتيجية والممتدة مع مختلف قطاعات الدولة، والمنظمات الدولية، ومؤسسات المجتمع المدني."
-msgstr "We value our long-standing strategic partnerships across state sectors, international organisations and civil society."
+msgid "ربما تغيّر عنوانها أو حُذفت. جرّب البحث أو ارجع إلى الصفحة الرئيسية."
+msgstr "Its address may have changed or it may have been removed. Try searching or go back to the home page."
 
-msgid "منظومة الشكاوى والاستعلامات"
-msgstr "Complaints & Enquiries System"
+msgid "قريبًا"
+msgstr "Coming soon"
 
-msgid "نعمل كحلقة وصل موثوقة لحماية حقوقكم؛ حيث نستقبل شكاوى واستفسارات الأشخاص ذوي الإعاقة وأسرهم على مستوى الجمهورية. نتولى دراستها قانونياً، ومتابعة تذليل العقبات مع كافة الجهات الحكومية والخاصة لضمان حصولكم على خدماتكم المستحقة بعدالة وكرامة وسرعة استجابة."
-msgstr "We act as a trusted link protecting your rights: we receive complaints and enquiries from persons with disabilities and their families nationwide, study them legally, and follow up with government and private bodies to remove obstacles so you receive the services you are entitled to — fairly, with dignity, and quickly."
+msgid "نعمل على تجهيز محتوى هذه الصفحة، وسيكون متاحًا قريبًا."
+msgstr "We are preparing the content of this page; it will be available soon."
 
-msgid "الاستراتيجية الوطنية لتمكين الأشخاص ذوي الإعاقة"
-msgstr "National Strategy for Empowering Persons with Disabilities"
+msgid "العودة إلى الصفحة الرئيسية"
+msgstr "Back to the home page"
 
-msgid "نقود التخطيط الاستراتيجي عبر صياغة ومتابعة خارطة الطريق القومية لتمكين الأشخاص ذوي الإعاقة. ننسق مع كافة مؤسسات الدولة لترجمة السياسات إلى برامج عمل تنفيذية، تضمن تكافؤ الفرص، وتدعم حق العيش المستقل، وتؤسس لمجتمع دامج يحقق أهداف التنمية المستدامة."
-msgstr "We lead strategic planning by drafting and monitoring the national roadmap for empowering persons with disabilities, coordinating with state institutions to turn policy into executive programmes that guarantee equal opportunity, support the right to independent living, and build an inclusive society aligned with the SDGs."
+msgid "اتصل بنا"
+msgstr "Contact us"
 
-msgid "أدلة الإتاحة وتيسير الاستخدام"
-msgstr "Accessibility & Usability Guides"
+msgid "للاستفسار العاجل: الخط الساخن"
+msgstr "For urgent enquiries: hotline"
 
-msgid "نوفر المعايير الفنية والهندسية لتطبيق كود الإتاحة في المنشآت والفراغات العامة. نصدر أدلة استرشادية وقوائم تقييم مرجعية متكاملة لضمان تهيئة بيئة ميسرة وخالية من العوائق، تدعم استقلالية الأشخاص ذوي الإعاقة وتضمن دمجهم الآمن والفعال في المجتمع بجميع قطاعاته."
-msgstr "We provide the technical and engineering standards for applying the accessibility code in public facilities and spaces, issuing guidance handbooks and reference assessment checklists so environments are barrier-free and support the independence and safe, effective inclusion of persons with disabilities."
+msgid "الهاتف"
+msgstr "Phone"
 
-msgid "التعاون الدولي والمراجعات الأممية"
-msgstr "International Cooperation & UN Reviews"
+msgid "مترجم لغة الإشارة"
+msgstr "Sign-language interpreter"
 
-msgid "نمثل صوت مصر في المحافل العالمية؛ حيث نتابع الالتزام بالاتفاقيات الدولية لحقوق الأشخاص ذوي الإعاقة. نعزز الشراكات الاستراتيجية مع الوكالات الأممية، ونشرف على إعداد التقارير الدورية لتبادل الخبرات، وإبراز الجهود الوطنية المخلصة وفق أفضل الممارسات والمؤشرات التنموية."
-msgstr "We represent Egypt in global forums, tracking compliance with international disability-rights conventions, strengthening strategic partnerships with UN agencies, and overseeing periodic reporting to exchange expertise and showcase national efforts against best practice and development indicators."
+msgid "اطلب ترجمة"
+msgstr "Request interpretation"
 
-msgid "اختصاص المجلس مبسّطًا"
-msgstr "The Council's mandate, simplified"
+msgid "البريد الإلكتروني"
+msgstr "Email"
 
-msgid "للمزيد"
-msgstr "Read more"
+msgid "مواعيد العمل الرسمية"
+msgstr "Official hours"
 
-msgid "قصص نجاح لذوي الإعاقة"
-msgstr "Success stories"
+msgid "من ٩:٣٠ صباحًا حتى ٣:٣٠ مساءً"
+msgstr "From 9:30 am to 3:30 pm"
 
-msgid "لا توجد قصص نجاح منشورة بعد"
-msgstr "No success stories published yet"
+msgid "أيام العمل الرسمية · الخط الساخن متاح خلال مواعيد العمل"
+msgstr "Official working days · the hotline is available during working hours"
 
-msgid "نوثّق قصص المستفيدين بموافقة أصحابها: الاسم والمحافظة والمجال وإنجاز محدد، مع نسخة بلغة الإشارة."
-msgstr "We document beneficiaries' stories with their consent: name, governorate, field and a specific achievement, with a sign-language version."
+msgid "المقر الرئيسي"
+msgstr "Head office"
 
-msgid "المكتبة المرئية"
-msgstr "Media library"
+msgid "عرض على الخريطة"
+msgstr "Show on map"
 
-msgid "المكتبة الكاملة ←"
-msgstr "Full library →"
+msgid "تابعنا على التواصل الاجتماعي"
+msgstr "Follow us on social media"
 
-msgid "لا توجد وسائط منشورة بعد"
-msgstr "No media published yet"
+msgid "تُنشر هنا روابط حسابات المجلس الرسمية بعد التحقق منها. إلى ذلك الحين، أي حساب يحمل اسم المجلس غير معتمد ما لم يُعلن عنه في هذه الصفحة."
+msgstr "Links to the Council's official accounts will be published here once verified. Until then, any account using the Council's name is not authorised unless it is listed on this page."
 
-msgid "تُنشر الصور بنص بديل وصفي، والفيديوهات بترجمة نصية ووصف صوتي."
-msgstr "Images are published with descriptive alt text, and videos with captions and audio description."
+msgid "النموذج الإلكتروني قيد الإعداد"
+msgstr "The online form is being set up"
 
-msgid "البرامج والمشروعات"
-msgstr "Programmes & projects"
+msgid "إلى أن يُفعَّل النموذج، راسلنا على البريد"
+msgstr "Until the form is live, email us at"
 
-msgid "كل المشروعات ←"
-msgstr "All projects →"
+msgid "أو اتصل بالخط الساخن"
+msgstr "or call the hotline"
+
+msgid "للشكاوى استخدم"
+msgstr "For complaints use the"
+
+msgid "لتحصل على رقم متابعة."
+msgstr "to get a tracking number."
+
+msgid "المقر الرئيسي — القاهرة"
+msgstr "Head office — Cairo"
+
+msgid "فروع المحافظات"
+msgstr "Governorate branches"
+
+msgid "تُنشر هنا عناوين فروع المجلس في المحافظات ومواعيد عملها وخريطتها بعد التحقق من بياناتها."
+msgstr "Addresses, opening hours and a map of the Council's governorate branches will be published here once their details are verified."
+
+msgid "فيديو لغة الإشارة"
+msgstr "Sign-language video"
+
+msgid "خط لغة الإشارة"
+msgstr "Sign-language font"
+
+msgid "تحويل النص المحدد إلى كلام"
+msgstr "Read selected text aloud"
+
+msgid "تحويل الكلام إلى نص"
+msgstr "Speech to text"
+
+msgid "الوضع المظلم"
+msgstr "Dark mode"
+
+msgid "مؤشر كبير"
+msgstr "Large cursor"
+
+msgid "ارتفاع السطر"
+msgstr "Line height"
+
+msgid "تباعد الأحرف"
+msgstr "Letter spacing"
+
+msgid "خط مقروء"
+msgstr "Readable font"
+
+msgid "تحديد الروابط"
+msgstr "Highlight links"
+
+msgid "تحديد العناوين"
+msgstr "Highlight headings"
+
+msgid "تلميحات"
+msgstr "Tooltips"
+
+msgid "إيقاف الحركة"
+msgstr "Stop motion"
+
+msgid "خط عسر القراءة"
+msgstr "Dyslexia-friendly font"
+
+msgid "قناع القراءة"
+msgstr "Reading mask"
+
+msgid "إخفاء الصور"
+msgstr "Hide images"
+
+msgid "نص غامق"
+msgstr "Bold text"
+
+msgid "محاذاة النص"
+msgstr "Text alignment"
+
+msgid "التشبع"
+msgstr "Saturation"

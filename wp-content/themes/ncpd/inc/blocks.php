@@ -1,22 +1,24 @@
 <?php
 /**
- * Server-rendered theme blocks. Markup lives once, here; the saved block is just
- * <!-- wp:ncpd/name /-->. The editor previews them via ServerSideRender (assets/js/editor.js).
+ * Server-rendered theme blocks. Markup follows the approved home wireframe
+ * (ncpd-home-wireframe (3).html) one-to-one; the saved block is just <!-- wp:ncpd/name /-->.
+ * The editor previews them via ServerSideRender (assets/js/editor.js).
  *
  * @package ncpd
  */
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/icons.php';
+
 /**
- * Council contact facts, as published on ncpd.gov.eg (verified 2026-09-02, per the prototype).
+ * Council contact facts, as published on ncpd.gov.eg (verified 2026-09-02).
  */
 function ncpd_contact() {
 	return array(
 		'hotline' => '16736',
 		'phone'   => '0224530081',
 		'email'   => 'info@ncpd.gov.eg',
-		'hours'   => __( '٩:٣٠ ص – ٣:٣٠ م', 'ncpd' ),
 		'address' => __( 'ميدان سراي القبة أمام محطة مترو سراي القبة — القاهرة', 'ncpd' ),
 	);
 }
@@ -27,13 +29,9 @@ function ncpd_lang() {
 	return function_exists( 'pll_current_language' ) && pll_current_language() ? pll_current_language() : 'ar';
 }
 
-/** Keep only pages in the current language (no-op without Polylang). */
-function ncpd_in_lang( array $pages ) {
-	if ( ! function_exists( 'pll_get_post_language' ) ) {
-		return $pages;
-	}
-	$lang = ncpd_lang();
-	return array_values( array_filter( $pages, static fn( $p ) => pll_get_post_language( $p->ID ) === $lang ) );
+/** Western digits → Arabic-Indic on Arabic pages (the wireframe writes dates and years that way). */
+function ncpd_digits( $s ) {
+	return 'ar' === ncpd_lang() ? strtr( (string) $s, array( '0' => '٠', '1' => '١', '2' => '٢', '3' => '٣', '4' => '٤', '5' => '٥', '6' => '٦', '7' => '٧', '8' => '٨', '9' => '٩' ) ) : (string) $s;
 }
 
 /**
@@ -51,230 +49,210 @@ function ncpd_page( $path ) {
 	return $page;
 }
 
-/** URL of a sitemap page, falling back to the language home if it does not exist yet. */
-function ncpd_page_url( $path ) {
-	$page = ncpd_page( $path );
-	if ( $page ) {
-		return get_permalink( $page );
-	}
-	return function_exists( 'pll_home_url' ) ? pll_home_url() : home_url( '/' );
-}
-
 function ncpd_home_url() {
 	return function_exists( 'pll_home_url' ) ? pll_home_url() : home_url( '/' );
 }
 
-/** The seven main tabs with their children, from the page tree (scripts/seed-pages.php). */
-function ncpd_main_tabs() {
-	static $tabs = null;
-	if ( null !== $tabs ) {
-		return $tabs;
-	}
-	$tabs    = array();
-	$parents = ncpd_in_lang(
-		get_pages(
-			array(
-				'parent'      => 0,
-				'sort_column' => 'menu_order',
-				'meta_key'    => '_ncpd_main_tab', // phpcs:ignore WordPress.DB.SlowDBQuery
-				'meta_value'  => '1', // phpcs:ignore WordPress.DB.SlowDBQuery
-				'lang'        => '',
-			)
-		)
-	);
-	foreach ( $parents as $p ) {
-		$tabs[] = array(
-			'page'     => $p,
-			'children' => get_pages(
-				array(
-					'parent'      => $p->ID,
-					'sort_column' => 'menu_order',
-					'lang'        => '',
-				)
-			),
-		);
-	}
-	return $tabs;
+/** URL of a sitemap page, falling back to the language home if it does not exist yet. */
+function ncpd_page_url( $path ) {
+	$page = ncpd_page( $path );
+	return $page ? get_permalink( $page ) : ncpd_home_url();
 }
 
-/** AR/EN switcher links: [ slug => [ url, label, aria, current ] ]. */
-function ncpd_lang_links() {
-	$out = array();
-	if ( function_exists( 'pll_the_languages' ) ) {
-		$langs = pll_the_languages( array( 'raw' => 1, 'hide_if_no_translation' => 0, 'hide_if_empty' => 0 ) );
-		foreach ( (array) $langs as $l ) {
-			$out[ $l['slug'] ] = array(
-				'url'     => $l['url'],
-				'locale'  => $l['locale'],
-				'current' => ! empty( $l['current_lang'] ),
-			);
+/** The other language's version of the current URL: [ url, label, lang ] or null. */
+function ncpd_other_lang() {
+	if ( ! function_exists( 'pll_the_languages' ) ) {
+		return null;
+	}
+	$langs = (array) pll_the_languages( array( 'raw' => 1, 'hide_if_no_translation' => 0, 'hide_if_empty' => 0 ) );
+	foreach ( $langs as $l ) {
+		if ( empty( $l['current_lang'] ) ) {
+			return array( $l['url'], 'ar' === $l['slug'] ? 'العربية' : 'English', $l['slug'] );
 		}
 	}
-	return $out;
+	return null;
 }
 
-function ncpd_render_lang_switch() {
-	$links = ncpd_lang_links();
-	$names = array(
-		'ar' => array( 'ع', 'العربية', 'ar', 'rtl' ),
-		'en' => array( 'EN', 'English', 'en', 'ltr' ),
+/**
+ * Main navigation exactly as the wireframe: seven tabs (data-route keys from the wireframe) and their pages.
+ * Labels are the pages' own titles, so the menu and each page's H1 always agree.
+ */
+function ncpd_nav() {
+	return array(
+		'about'    => array( 'about', array( 'overview', 'supervisor-message', 'vision-mission', 'mandate', 'structure', 'branches' ) ),
+		'rights'   => array( 'legislation', array( 'disability-rights-law', 'council-law', 'decrees', 'international-conventions', 'legislative-contributions' ) ),
+		'programs' => array( 'programmes', array( 'national-strategy', 'projects', 'initiatives', 'training', 'success-stories', 'tenders' ) ),
+		'pubs'     => array( 'publications', array( 'annual-reports', 'monitoring', 'guides', 'awareness-studies', 'benchmarking' ) ),
+		'services' => array( 'e-services', array( 'complaints', 'databases', 'jobs-volunteering', 'sign-language', 'faq' ) ),
+		'media'    => array( 'media', array( 'news', 'gallery', 'articles' ) ),
+		'contact'  => array( 'contact', array( 'contact-details', 'contact-form', 'branches-map' ) ),
 	);
-	$html = '<ul class="ncpd-lang" aria-label="' . esc_attr__( 'لغة الموقع', 'ncpd' ) . '">';
-	foreach ( $names as $slug => list( $short, $full, $hreflang, $dir ) ) {
-		$l = $links[ $slug ] ?? null;
-		if ( ! $l ) {
-			continue;
-		}
-		$html .= sprintf(
-			'<li><a href="%1$s" hreflang="%2$s" lang="%2$s" dir="%3$s"%4$s><span aria-hidden="true">%5$s</span><span class="ncpd-sr">%6$s</span></a></li>',
-			esc_url( $l['url'] ),
-			esc_attr( $hreflang ),
-			esc_attr( $dir ),
-			$l['current'] ? ' aria-current="true"' : '',
-			esc_html( $short ),
-			esc_html( $full )
-		);
+}
+
+/** ID of the top-level ancestor of the queried page, in any language. */
+function ncpd_current_top() {
+	$post = get_queried_object();
+	if ( ! $post instanceof WP_Post ) {
+		return 0;
 	}
-	return $html . '</ul>';
+	$anc = get_post_ancestors( $post );
+	return $anc ? (int) end( $anc ) : (int) $post->ID;
 }
 
-function ncpd_logo_img( $class = '' ) {
-	return sprintf(
-		'<img src="%s" alt="%s" width="120" height="160" class="%s" decoding="async">',
-		esc_url( get_theme_file_uri( 'assets/images/logo.webp' ) ),
-		esc_attr__( 'شعار المجلس القومي للأشخاص ذوي الإعاقة', 'ncpd' ),
-		esc_attr( $class )
-	);
-}
-
-/* ───────────────────────── Header ───────────────────────── */
+/* ───────────────────────── Header (+ floating a11y and chat, which follow it in the wireframe) ───────────────────────── */
 
 function ncpd_render_header() {
-	$c = ncpd_contact();
+	$current = get_queried_object_id();
+	$top     = ncpd_current_top();
+	$other   = ncpd_other_lang();
 	ob_start();
 	?>
-	<div class="ncpd-header">
-		<div class="ncpd-util">
-			<div class="ncpd-wrap">
-				<div class="ncpd-util__hot"><?php esc_html_e( 'الخط الساخن', 'ncpd' ); ?> <a href="tel:<?php echo esc_attr( $c['hotline'] ); ?>"><?php echo esc_html( $c['hotline'] ); ?></a></div>
-				<div class="ncpd-util__hide-sm"><a href="mailto:<?php echo esc_attr( $c['email'] ); ?>"><?php echo esc_html( $c['email'] ); ?></a></div>
-				<div class="ncpd-util__hide-sm"><?php echo esc_html( $c['hours'] ); ?></div>
-				<div class="ncpd-util__spacer"></div>
-				<?php /* Placeholders: services map and assistant are not in scope yet (see CLAUDE.md open questions). */ ?>
-				<button type="button" class="ncpd-pill-btn ncpd-pill-btn--lime" aria-disabled="true" title="<?php esc_attr_e( 'قريبًا', 'ncpd' ); ?>"><span class="ncpd-pill-btn__dot" aria-hidden="true">◈</span> <?php esc_html_e( 'خريطة الخدمات', 'ncpd' ); ?><span class="ncpd-sr"> — <?php esc_html_e( 'قريبًا', 'ncpd' ); ?></span></button>
-				<button type="button" class="ncpd-pill-btn" data-a11y-open aria-controls="ncpd-a11y" aria-expanded="false"><span aria-hidden="true">⚙</span> <?php esc_html_e( 'أدوات الإتاحة', 'ncpd' ); ?></button>
-				<button type="button" class="ncpd-pill-btn" aria-disabled="true" title="<?php esc_attr_e( 'قريبًا', 'ncpd' ); ?>"><span aria-hidden="true">💬</span> <?php esc_html_e( 'اسأل المجلس', 'ncpd' ); ?><span class="ncpd-sr"> — <?php esc_html_e( 'قريبًا', 'ncpd' ); ?></span></button>
-				<?php echo ncpd_render_lang_switch(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-			</div>
-		</div>
+<header class="header">
+  <div class="wrap header-top">
+    <a class="brand" href="<?php echo esc_url( ncpd_home_url() ); ?>" aria-label="<?php esc_attr_e( 'المجلس القومي للأشخاص ذوي الإعاقة — الرئيسية', 'ncpd' ); ?>">
+      <span class="logo-mark" aria-hidden="true"></span>
+      <span class="brand-name"><span class="l1"><?php esc_html_e( 'المجلس القومي', 'ncpd' ); ?></span><span class="l2"><?php esc_html_e( 'للأشخاص ذوي الإعاقة', 'ncpd' ); ?></span></span>
+    </a>
+    <div class="header-actions">
+      <div class="tools">
+        <div class="tool-group" role="group" aria-labelledby="tg-size">
+          <span class="tool-label" id="tg-size"><?php esc_html_e( 'حجم الخط', 'ncpd' ); ?></span>
+          <button class="tool tool-sq" type="button" data-size-step="1" aria-label="<?php esc_attr_e( 'تكبير الخط', 'ncpd' ); ?>">+</button>
+          <button class="tool tool-sq" type="button" data-size-step="-1" aria-label="<?php esc_attr_e( 'تصغير الخط', 'ncpd' ); ?>">−</button>
+        </div>
+        <div class="tool-group" role="group" aria-label="<?php esc_attr_e( 'طريقة العرض', 'ncpd' ); ?>">
+          <button class="tool" type="button" id="contrastBtn" aria-pressed="false"><?php esc_html_e( 'تباين عالٍ', 'ncpd' ); ?></button>
+        </div>
+        <div class="tool-group" role="group" aria-label="<?php esc_attr_e( 'اللغة', 'ncpd' ); ?>">
+          <button class="tool" type="button" id="signBtn" aria-pressed="false"><?php esc_html_e( 'لغة الإشارة', 'ncpd' ); ?></button>
+          <?php if ( $other ) : ?>
+          <a class="tool" href="<?php echo esc_url( $other[0] ); ?>" lang="<?php echo esc_attr( $other[2] ); ?>" hreflang="<?php echo esc_attr( $other[2] ); ?>"><?php echo esc_html( $other[1] ); ?></a>
+          <?php endif; ?>
+        </div>
+      </div>
+      <div class="actions-row">
+        <form class="header-search" role="search" method="get" action="<?php echo esc_url( ncpd_home_url() ); ?>">
+          <label for="hq" class="sr-only"><?php esc_html_e( 'ابحث في الموقع', 'ncpd' ); ?></label>
+          <input id="hq" type="search" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="<?php esc_attr_e( 'ادخل كلمة البحث', 'ncpd' ); ?>">
+          <button type="submit" aria-label="<?php esc_attr_e( 'بحث', 'ncpd' ); ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+        </form>
+        <a class="btn btn-primary" href="<?php echo esc_url( ncpd_page_url( 'e-services/complaints' ) ); ?>"><?php esc_html_e( 'تسجيل شكوى', 'ncpd' ); ?></a>
+      </div>
+    </div>
+  </div>
+  <div class="nav-row">
+    <div class="wrap">
+      <button class="btn btn-ghost menu-btn" type="button" aria-expanded="false" aria-controls="mainnav" id="menuBtn"><?php esc_html_e( 'القائمة', 'ncpd' ); ?></button>
+      <nav class="nav" id="mainnav" aria-label="<?php esc_attr_e( 'القائمة الرئيسية', 'ncpd' ); ?>">
+      <ul>
+		<?php
+		foreach ( ncpd_nav() as $route => list( $parent_path, $children ) ) :
+			$parent = ncpd_page( $parent_path );
+			if ( ! $parent ) {
+				continue;
+			}
+			$is_current = $top === $parent->ID;
+			?>
+        <li>
+          <button class="top" type="button" aria-expanded="false" aria-controls="sm-<?php echo esc_attr( $route ); ?>" data-route="<?php echo esc_attr( $route ); ?>"<?php echo $is_current ? ' aria-current="true"' : ''; ?>><?php echo esc_html( get_the_title( $parent ) ); ?><span class="chev" aria-hidden="true"></span></button>
+          <ul class="sub" id="sm-<?php echo esc_attr( $route ); ?>">
+			<?php
+			foreach ( $children as $slug ) :
+				$p = ncpd_page( $parent_path . '/' . $slug );
+				if ( ! $p ) {
+					continue;
+				}
+				?>
+            <li><a href="<?php echo esc_url( get_permalink( $p ) ); ?>"<?php echo $p->ID === $current ? ' aria-current="page"' : ''; ?>><?php echo esc_html( get_the_title( $p ) ); ?></a></li>
+			<?php endforeach; ?>
+          </ul>
+        </li>
+		<?php endforeach; ?>
+      </ul>
+      </nav>
+    </div>
+  </div>
+</header>
+	<?php
+	echo ncpd_render_a11y_panel(); // phpcs:ignore WordPress.Security.EscapeOutput
+	echo ncpd_render_chat(); // phpcs:ignore WordPress.Security.EscapeOutput
+	return ob_get_clean();
+}
 
-		<div class="ncpd-brandbar">
-			<div class="ncpd-wrap">
-				<a class="ncpd-brand" href="<?php echo esc_url( ncpd_home_url() ); ?>" rel="home">
-					<?php echo ncpd_logo_img(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-					<span>
-						<?php if ( 'en' === ncpd_lang() ) : ?>
-							<span class="ncpd-brand__name">National Council for Persons with Disabilities</span><br>
-							<span class="ncpd-brand__sub" lang="ar" dir="rtl">المجلس القومي للأشخاص ذوي الإعاقة</span>
-						<?php else : ?>
-							<span class="ncpd-brand__name">المجلس القومي للأشخاص ذوي الإعاقة</span><br>
-							<span class="ncpd-brand__sub" lang="en" dir="ltr">National Council for Persons with Disabilities</span>
-						<?php endif; ?>
-					</span>
-				</a>
-				<div class="ncpd-brandbar__spacer"></div>
-				<form class="ncpd-search" role="search" method="get" action="<?php echo esc_url( ncpd_home_url() ); ?>">
-					<label for="ncpd-search-q" class="ncpd-sr"><?php esc_html_e( 'ابحث في الموقع', 'ncpd' ); ?></label>
-					<input id="ncpd-search-q" type="search" name="s" placeholder="<?php esc_attr_e( 'ابحث في الموقع…', 'ncpd' ); ?>" value="<?php echo esc_attr( get_search_query() ); ?>">
-					<button type="submit"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg><span class="ncpd-sr"><?php esc_html_e( 'بحث', 'ncpd' ); ?></span></button>
-				</form>
-				<button type="button" class="ncpd-btn ncpd-btn--green" data-a11y-open aria-controls="ncpd-a11y" aria-expanded="false"><span aria-hidden="true">⚙</span> <?php esc_html_e( 'أدوات الإتاحة', 'ncpd' ); ?></button>
-				<a class="ncpd-btn ncpd-btn--crimson" href="<?php echo esc_url( ncpd_page_url( 'e-services/complaints' ) ); ?>"><?php esc_html_e( 'تسجيل شكوى', 'ncpd' ); ?></a>
-			</div>
-		</div>
+/* ───────────────────── Accessibility drawer (floating button, right) ───────────────────── */
 
-		<nav class="ncpd-nav" aria-label="<?php esc_attr_e( 'القائمة الرئيسية', 'ncpd' ); ?>">
-			<button type="button" class="ncpd-nav__toggle" aria-expanded="false" aria-controls="ncpd-nav-list">☰ <?php esc_html_e( 'قائمة الموقع', 'ncpd' ); ?></button>
-			<div class="ncpd-wrap">
-				<ul class="ncpd-nav__list" id="ncpd-nav-list">
-					<?php foreach ( ncpd_main_tabs() as $i => $tab ) : ?>
-						<?php $panel = 'ncpd-mega-' . ( $i + 1 ); ?>
-						<li>
-							<button type="button" class="ncpd-nav__tab" aria-expanded="false" aria-controls="<?php echo esc_attr( $panel ); ?>">
-								<?php echo esc_html( get_the_title( $tab['page'] ) ); ?><span class="ncpd-nav__caret" aria-hidden="true">▾</span>
-							</button>
-							<div class="ncpd-mega" id="<?php echo esc_attr( $panel ); ?>" hidden>
-								<div class="ncpd-wrap">
-									<div class="ncpd-mega__head">
-										<a class="ncpd-mega__title" href="<?php echo esc_url( get_permalink( $tab['page'] ) ); ?>"><?php echo esc_html( get_the_title( $tab['page'] ) ); ?></a>
-										<button type="button" class="ncpd-mega__close" data-mega-close><?php esc_html_e( 'إغلاق', 'ncpd' ); ?> <span aria-hidden="true">✕</span></button>
-									</div>
-									<ul class="ncpd-mega__grid">
-										<?php foreach ( $tab['children'] as $child ) : ?>
-											<li><a href="<?php echo esc_url( get_permalink( $child ) ); ?>">
-												<strong><?php echo esc_html( get_the_title( $child ) ); ?></strong>
-												<?php if ( $child->post_excerpt ) : ?>
-													<span><?php echo esc_html( $child->post_excerpt ); ?></span>
-												<?php endif; ?>
-											</a></li>
-										<?php endforeach; ?>
-									</ul>
-								</div>
-							</div>
-						</li>
-					<?php endforeach; ?>
-				</ul>
-			</div>
-		</nav>
-	</div>
+function ncpd_render_a11y_panel() {
+	$tools = require __DIR__ . '/a11y-tools.php';
+	ob_start();
+	?>
+<button class="a11y-fab" id="a11yBtn" type="button" aria-expanded="false" aria-controls="a11yPanel" aria-label="<?php esc_attr_e( 'أدوات الإتاحة', 'ncpd' ); ?>"><svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="12" fill="#000"/><circle cx="12" cy="5.9" r="1.75" fill="#fff"/><path d="M6.3 9.1c1.9.55 3.8.85 5.7.85s3.8-.3 5.7-.85" stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none"/><path d="M12 10.1v3.7M12 13.8l-2.5 4.7M12 13.8l2.5 4.7" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+<div class="a11y-panel" id="a11yPanel" role="dialog" aria-labelledby="a11yTitle" hidden>
+  <div class="a11y-head">
+    <h2 id="a11yTitle"><?php esc_html_e( 'أدوات الإتاحة', 'ncpd' ); ?></h2>
+    <div class="a11y-head-btns">
+      <span class="a11y-hbtn"><button type="button" id="a11yReset" aria-label="<?php esc_attr_e( 'إعادة ضبط كل الأدوات', 'ncpd' ); ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button><small aria-hidden="true">Alt+R</small></span>
+      <span class="a11y-hbtn"><button type="button" id="a11yClose" aria-label="<?php esc_attr_e( 'إغلاق أدوات الإتاحة', 'ncpd' ); ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg></button><small aria-hidden="true">Alt+O</small></span>
+    </div>
+  </div>
+  <details class="a11y-presets">
+    <summary><?php esc_html_e( 'إعدادات مسبقة للاختيار', 'ncpd' ); ?></summary>
+    <div class="a11y-preset-list"><button class="chip" type="button" data-preset="lowvision"><?php esc_html_e( 'ضعف البصر', 'ncpd' ); ?></button><button class="chip" type="button" data-preset="dyslexia"><?php esc_html_e( 'عسر القراءة', 'ncpd' ); ?></button><button class="chip" type="button" data-preset="motion"><?php esc_html_e( 'حساسية الحركة', 'ncpd' ); ?></button><button class="chip" type="button" data-preset="focus"><?php esc_html_e( 'تشتت الانتباه', 'ncpd' ); ?></button></div>
+  </details>
+  <div class="a11y-body">
+    <ul class="a11y-grid"><?php foreach ( $tools as list( $key, $shortcut, $svg, $label ) ) : ?><li><button class="a11y-card" type="button" aria-pressed="false" data-a11y="<?php echo esc_attr( $key ); ?>"><span class="a11y-key" aria-hidden="true"><?php echo esc_html( $shortcut ); ?></span><?php echo $svg; // phpcs:ignore WordPress.Security.EscapeOutput -- static icon from inc/a11y-tools.php ?><span class="a11y-name"><?php echo esc_html( $label ); ?></span></button></li><?php endforeach; ?></ul>
+  </div>
+</div>
+<div class="a11y-mask" aria-hidden="true"></div>
 	<?php
 	return ob_get_clean();
 }
 
-/* ───────────────────── Accessibility panel ───────────────────── */
+/* ───────────────────────── Chat assistant (floating button, left) ───────────────────────── */
 
-function ncpd_render_a11y_panel() {
-	$c       = ncpd_contact();
-	$toggles = array(
-		'contrast' => __( 'تباين عالٍ', 'ncpd' ),
-		'links'    => __( 'خط تحت الروابط', 'ncpd' ),
-		'motion'   => __( 'إيقاف الحركة', 'ncpd' ),
-		'spacing'  => __( 'تباعد أسطر أوسع', 'ncpd' ),
-		'ruler'    => __( 'مسطرة قراءة', 'ncpd' ),
+/** Canned replies (the assistant is not connected to a knowledge base yet — see CLAUDE.md open questions). */
+function ncpd_chat_replies() {
+	$c   = ncpd_contact();
+	$tel = '<a href="tel:' . $c['hotline'] . '">' . $c['hotline'] . '</a>';
+	$a   = static fn( $path, $text ) => '<a href="' . esc_url( ncpd_page_url( $path ) ) . '">' . esc_html( $text ) . '</a>';
+	return array(
+		/* translators: 1: link to the complaints system, 2: hotline link */
+		'complaint' => sprintf( __( 'يمكنك تقديم شكواك إلكترونيًا من خلال %1$s، أو الاتصال بالخط الساخن %2$s. ستحصل على رقم لمتابعة الشكوى.', 'ncpd' ), $a( 'e-services/complaints', __( 'منظومة الشكاوى والحماية', 'ncpd' ) ), $tel ),
+		/* translators: 1: hotline link, 2: email link, 3: link to the contact page */
+		'contact'   => sprintf( __( 'للتواصل مع أحد ممثلي المجلس: الخط الساخن %1$s، أو البريد %2$s، من ٩:٣٠ صباحًا حتى ٣:٣٠ مساءً. كل الوسائل في صفحة %3$s.', 'ncpd' ), $tel, '<a href="mailto:' . $c['email'] . '">' . $c['email'] . '</a>', $a( 'contact/contact-details', __( 'بيانات التواصل', 'ncpd' ) ) ),
+		/* translators: 1: link to the FAQ page, 2: hotline link */
+		'card'      => sprintf( __( 'تفاصيل الشروط والمستندات وخطوات استخراج بطاقة الخدمات المتكاملة ستكون متاحة في قسم %1$s. للاستفسار الآن: الخط الساخن %2$s.', 'ncpd' ), $a( 'e-services/faq', __( 'الأسئلة الشائعة والاستعلامات', 'ncpd' ) ), $tel ),
+		/* translators: %s: hotline link */
+		'other'     => sprintf( __( 'شكرًا لسؤالك. سيتم ربط المساعد بقاعدة معرفة المجلس لاحقًا. للمساعدة العاجلة اتصل بالخط الساخن %s.', 'ncpd' ), $tel ),
 	);
+}
+
+function ncpd_render_chat() {
 	ob_start();
 	?>
-	<div class="ncpd-a11y" id="ncpd-a11y" role="dialog" aria-modal="false" aria-labelledby="ncpd-a11y-title" hidden>
-		<div class="ncpd-a11y__head">
-			<h2 id="ncpd-a11y-title"><?php esc_html_e( 'أدوات الإتاحة', 'ncpd' ); ?></h2>
-			<button type="button" class="ncpd-btn ncpd-btn--ghost" data-a11y-close><?php esc_html_e( 'إغلاق', 'ncpd' ); ?> <span aria-hidden="true">✕</span></button>
-		</div>
-		<p><?php esc_html_e( 'اختر ما يناسب راحتك في القراءة — الإعدادات تُطبَّق فورًا وتُحفظ في متصفحك.', 'ncpd' ); ?></p>
-
-		<h3 id="ncpd-a11y-fs"><?php esc_html_e( 'حجم الخط', 'ncpd' ); ?></h3>
-		<div class="ncpd-a11y__sizes" role="group" aria-labelledby="ncpd-a11y-fs">
-			<button type="button" class="ncpd-btn ncpd-btn--ghost" data-a11y-fs="0" aria-pressed="true" dir="ltr">A</button>
-			<button type="button" class="ncpd-btn ncpd-btn--ghost" data-a11y-fs="1" aria-pressed="false" dir="ltr" style="font-size:17px">A+</button>
-			<button type="button" class="ncpd-btn ncpd-btn--ghost" data-a11y-fs="2" aria-pressed="false" dir="ltr" style="font-size:19px">A++</button>
-		</div>
-
-		<h3><?php esc_html_e( 'العرض والتباين', 'ncpd' ); ?></h3>
-		<?php foreach ( $toggles as $key => $label ) : ?>
-			<button type="button" class="ncpd-a11y__toggle" data-a11y-toggle="<?php echo esc_attr( $key ); ?>" aria-pressed="false">
-				<span><?php echo esc_html( $label ); ?></span>
-				<span class="ncpd-a11y__state" data-on="<?php esc_attr_e( 'مُفعّل', 'ncpd' ); ?>" data-off="<?php esc_attr_e( 'معطّل', 'ncpd' ); ?>"><?php esc_html_e( 'معطّل', 'ncpd' ); ?></span>
-			</button>
-		<?php endforeach; ?>
-
-		<button type="button" class="ncpd-btn ncpd-btn--outline" data-a11y-reset style="width:100%;margin-top:8px"><?php esc_html_e( 'إعادة الضبط إلى الافتراضي', 'ncpd' ); ?></button>
-
-		<div class="ncpd-a11y__foot">
-			<a href="<?php echo esc_url( ncpd_page_url( 'e-services/sign-language' ) ); ?>"><?php esc_html_e( 'طلب ترجمة بلغة الإشارة', 'ncpd' ); ?></a><br>
-			<a href="<?php echo esc_url( ncpd_page_url( 'accessibility-statement' ) ); ?>"><?php esc_html_e( 'بيان الإتاحة', 'ncpd' ); ?></a><br>
-			<?php esc_html_e( 'دعم هاتفي مباشر:', 'ncpd' ); ?> <a href="tel:<?php echo esc_attr( $c['hotline'] ); ?>"><?php echo esc_html( $c['hotline'] ); ?></a>
-		</div>
-	</div>
-	<div class="ncpd-ruler" aria-hidden="true"></div>
+<button class="chat-fab" id="chatBtn" type="button" aria-expanded="false" aria-controls="chatWin" aria-label="<?php esc_attr_e( 'المساعد الذكي — اسألنا', 'ncpd' ); ?>">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" fill="currentColor"/><circle cx="8.5" cy="9.5" r="1.2" fill="var(--primary)"/><circle cx="12" cy="9.5" r="1.2" fill="var(--primary)"/><circle cx="15.5" cy="9.5" r="1.2" fill="var(--primary)"/></svg>
+</button>
+<section class="chat-win" id="chatWin" role="dialog" aria-labelledby="chatTitle" hidden>
+  <div class="chat-head">
+    <div class="chat-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v3M7 8h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3zM9 13h.01M15 13h.01M10 16.5h4"/></svg></div>
+    <div><h2 id="chatTitle"><?php esc_html_e( 'المساعد الذكي', 'ncpd' ); ?></h2><p><?php esc_html_e( 'متاح للإجابة عن استفساراتك', 'ncpd' ); ?></p></div>
+    <button type="button" class="chat-close" id="chatClose" aria-label="<?php esc_attr_e( 'إغلاق المحادثة', 'ncpd' ); ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="chat-log" id="chatLog" aria-live="polite">
+    <div class="msg bot"><?php esc_html_e( 'أهلًا بك في المجلس القومي للأشخاص ذوي الإعاقة. كيف يمكنني مساعدتك؟ اختر سؤالًا من القائمة أو اكتب سؤالك.', 'ncpd' ); ?></div>
+  </div>
+  <details class="chat-suggest" id="chatSuggest" open>
+    <summary class="chat-suggest-title"><?php esc_html_e( 'أسئلة شائعة', 'ncpd' ); ?></summary>
+    <ul><li><button type="button" class="chat-q" data-q="complaint"><?php esc_html_e( 'كيفية تقديم شكوى', 'ncpd' ); ?></button></li><li><button type="button" class="chat-q" data-q="contact"><?php esc_html_e( 'كيفية التواصل مع أحد ممثلي المجلس', 'ncpd' ); ?></button></li><li><button type="button" class="chat-q" data-q="card"><?php esc_html_e( 'كيفية استخراج بطاقة الخدمات', 'ncpd' ); ?></button></li></ul>
+  </details>
+  <form class="chat-form" id="chatForm">
+    <label for="chatInput" class="sr-only"><?php esc_html_e( 'اكتب سؤالك', 'ncpd' ); ?></label>
+    <textarea id="chatInput" rows="2" placeholder="<?php esc_attr_e( 'اكتب سؤالك هنا…', 'ncpd' ); ?>"></textarea>
+    <button type="submit" class="chat-send" aria-label="<?php esc_attr_e( 'إرسال', 'ncpd' ); ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12L4 4l3 8-3 8z" fill="currentColor" transform="rotate(180 12 12)"/></svg></button>
+  </form>
+  <p class="chat-hint"><?php esc_html_e( 'Enter للإرسال · Shift+Enter لسطر جديد', 'ncpd' ); ?></p>
+  <script type="application/json" id="chatReplies"><?php echo wp_json_encode( ncpd_chat_replies(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ); ?></script>
+</section>
 	<?php
 	return ob_get_clean();
 }
@@ -282,198 +260,364 @@ function ncpd_render_a11y_panel() {
 /* ───────────────────────── Footer ───────────────────────── */
 
 function ncpd_render_footer() {
-	$c = ncpd_contact();
-
-	// External services linked from the live site's footer.
-	$external = array(
-		array( __( 'الكشف الطبي للحصول على بطاقة إثبات الإعاقة والخدمات المتكاملة', 'ncpd' ), 'https://pod.mohp.gov.eg', 'pod.mohp.gov.eg' ),
-		array( __( 'الكشف الطبي لطالبي الحصول على سيارة معفاة من الجمارك', 'ncpd' ), 'https://car.smcegy.com', 'car.smcegy.com' ),
-		array( __( 'حجز موعد لإجراء التقييم الطبي للحصول على معاش كرامة', 'ncpd' ), 'https://smcegy.com', 'smcegy.com' ),
-	);
+	$c    = ncpd_contact();
 	$cols = array(
-		__( 'عن المجلس والتشريعات', 'ncpd' )     => array( 'about/overview', 'about/vision-mission', 'about/structure', 'about/mandate', 'about/branches', 'legislation/disability-rights-law', 'legislation/international-conventions' ),
-		__( 'الخدمات والمركز الإعلامي', 'ncpd' ) => array( 'e-services/complaints', 'e-services/databases', 'e-services/jobs-volunteering', 'e-services/sign-language', 'media/news', 'media/gallery', 'media/events' ),
+		'f1' => array(
+			__( 'عن المجلس', 'ncpd' ),
+			array(
+				array( 'about/vision-mission', __( 'الرؤية والرسالة', 'ncpd' ) ),
+				array( 'about/structure', __( 'تشكيل المجلس', 'ncpd' ) ),
+				array( 'programmes/projects', __( 'البرامج والمشروعات', 'ncpd' ) ),
+				array( 'publications/annual-reports', __( 'التقارير السنوية', 'ncpd' ) ),
+			),
+		),
+		'f2' => array(
+			__( 'روابط سريعة', 'ncpd' ),
+			array(
+				array( 'e-services/complaints', __( 'الخدمات الإلكترونية', 'ncpd' ) ),
+				array( 'e-services/complaints', __( 'تسجيل شكوى', 'ncpd' ) ),
+				array( 'legislation/disability-rights-law', __( 'التشريعات والإطار القانوني', 'ncpd' ) ),
+				array( 'publications/guides', __( 'إصدارات وأدلة', 'ncpd' ) ),
+				array( 'media/news', __( 'المركز الإعلامي', 'ncpd' ) ),
+			),
+		),
+		'f3' => array(
+			__( 'الإتاحة', 'ncpd' ),
+			array(
+				array( 'accessibility-statement', __( 'بيان إتاحة الموقع', 'ncpd' ) ),
+				array( 'contact/contact-form', __( 'أبلغ عن مشكلة في الإتاحة', 'ncpd' ) ),
+				array( 'sitemap', __( 'خريطة الموقع', 'ncpd' ) ),
+			),
+		),
 	);
-	$legal = array( 'privacy-policy', 'terms', 'cookie-policy', 'accessibility-statement', 'copyright', 'sitemap' );
-
 	ob_start();
 	?>
-	<div class="ncpd-footer">
-		<div class="ncpd-wrap ncpd-footer__cols">
-			<div>
-				<a class="ncpd-footer__logo" href="<?php echo esc_url( ncpd_home_url() ); ?>"><?php echo ncpd_logo_img(); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
-				<address style="font-style:normal">
-					<?php echo esc_html( $c['address'] ); ?><br>
-					<a href="mailto:<?php echo esc_attr( $c['email'] ); ?>"><?php echo esc_html( $c['email'] ); ?></a><br>
-					<a href="tel:<?php echo esc_attr( $c['phone'] ); ?>"><?php echo esc_html( $c['phone'] ); ?></a> ·
-					<?php esc_html_e( 'الخط الساخن', 'ncpd' ); ?> <a href="tel:<?php echo esc_attr( $c['hotline'] ); ?>"><?php echo esc_html( $c['hotline'] ); ?></a>
-				</address>
-			</div>
-			<div>
-				<h2><?php esc_html_e( 'أهم الروابط', 'ncpd' ); ?></h2>
-				<ul class="ncpd-footer__ext">
-					<?php foreach ( $external as list( $label, $url, $host ) ) : ?>
-						<li><a href="<?php echo esc_url( $url ); ?>" rel="noopener external"><?php echo esc_html( $label ); ?><span><?php echo esc_html( $host ); ?></span></a></li>
-					<?php endforeach; ?>
-				</ul>
-			</div>
-			<?php foreach ( $cols as $head => $paths ) : ?>
-				<div>
-					<h2><?php echo esc_html( $head ); ?></h2>
-					<ul>
-						<?php
-						foreach ( $paths as $path ) :
-							$p = ncpd_page( $path );
-							if ( ! $p ) {
-								continue;
-							}
-							?>
-							<li><a href="<?php echo esc_url( get_permalink( $p ) ); ?>"><?php echo esc_html( get_the_title( $p ) ); ?></a></li>
-						<?php endforeach; ?>
-					</ul>
-				</div>
-			<?php endforeach; ?>
-		</div>
-		<div class="ncpd-footer__bottom">
-			<div class="ncpd-wrap">
-				<nav class="ncpd-footer__legal" aria-label="<?php esc_attr_e( 'روابط قانونية', 'ncpd' ); ?>">
-					<?php
-					foreach ( $legal as $path ) :
-						$p = ncpd_page( $path );
-						if ( $p ) :
-							?>
-							<a href="<?php echo esc_url( get_permalink( $p ) ); ?>"><?php echo esc_html( get_the_title( $p ) ); ?></a>
-							<?php
-						endif;
-					endforeach;
-					?>
-				</nav>
-				<div class="ncpd-footer__copy" lang="en" dir="ltr">© <?php echo esc_html( wp_date( 'Y' ) ); ?> National Council for Persons with Disabilities</div>
-			</div>
-		</div>
-	</div>
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <span class="logo-mark" role="img" aria-label="<?php esc_attr_e( 'شعار المجلس القومي للأشخاص ذوي الإعاقة', 'ncpd' ); ?>" style="width:72px;height:74px;margin-bottom:12px"></span>
+      <p><?php esc_html_e( 'المجلس القومي للأشخاص ذوي الإعاقة', 'ncpd' ); ?><br><span class="meta"><?php echo esc_html( $c['address'] ); ?> · <?php esc_html_e( 'الخط الساخن', 'ncpd' ); ?> <?php echo esc_html( $c['hotline'] ); ?> · <?php echo esc_html( $c['email'] ); ?></span></p>
+    </div>
+	<?php foreach ( $cols as $id => list( $head, $links ) ) : ?>
+    <nav aria-labelledby="<?php echo esc_attr( $id ); ?>"><h2 id="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $head ); ?></h2><ul><?php foreach ( $links as list( $path, $label ) ) : ?><li><a href="<?php echo esc_url( ncpd_page_url( $path ) ); ?>"><?php echo esc_html( $label ); ?></a></li><?php endforeach; ?></ul></nav>
+	<?php endforeach; ?>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© <?php echo esc_html( ncpd_digits( wp_date( 'Y' ) ) ); ?> <?php esc_html_e( 'المجلس القومي للأشخاص ذوي الإعاقة', 'ncpd' ); ?></span>
+    <span><a href="<?php echo esc_url( ncpd_page_url( 'privacy-policy' ) ); ?>"><?php esc_html_e( 'سياسة الخصوصية', 'ncpd' ); ?></a> · <a href="<?php echo esc_url( ncpd_page_url( 'terms' ) ); ?>"><?php esc_html_e( 'شروط الاستخدام', 'ncpd' ); ?></a></span>
+  </div>
+</footer>
 	<?php
 	return ob_get_clean();
 }
 
-/* ───────────────────────── Stats ───────────────────────── */
+/* ───────────────────────── Home sections (wireframe order) ───────────────────────── */
 
-/**
- * Figures come from the `ncpd_stats` option (options page lands in ncpd-core).
- * A figure is shown only with its source and date; otherwise a designed empty state.
- */
-function ncpd_render_stats() {
-	$labels = array(
-		__( 'حالة تدخل سريع ودعم قانوني مباشر', 'ncpd' ),
-		__( 'التمكين الاقتصادي والتدريب', 'ncpd' ),
-		__( 'تقييم الإتاحة المكانية', 'ncpd' ),
-		__( 'التوعية المجتمعية المباشرة', 'ncpd' ),
-	);
-	$stored = (array) get_option( 'ncpd_stats', array() );
+function ncpd_render_home_hero() {
 	ob_start();
-	echo '<div class="ncpd-grid ncpd-grid--4">';
-	foreach ( $labels as $i => $label ) {
-		$s        = isset( $stored[ $i ] ) ? (array) $stored[ $i ] : array();
-		$complete = isset( $s['value'], $s['source'], $s['date'] ) && '' !== $s['value'] && '' !== $s['source'] && '' !== $s['date'];
-		echo '<div class="ncpd-stat">';
-		if ( $complete ) {
-			printf( '<div class="ncpd-stat__val">%s</div>', esc_html( number_format_i18n( (float) $s['value'] ) ) );
-		} else {
-			printf( '<div class="ncpd-stat__val is-empty">%s</div>', esc_html__( 'غير منشور', 'ncpd' ) );
-		}
-		printf( '<div class="ncpd-stat__label">%s</div>', esc_html( $s['label'] ?? $label ) );
-		if ( $complete ) {
-			/* translators: 1: source, 2: date */
-			printf( '<div class="ncpd-stat__src">%s</div>', esc_html( sprintf( __( 'المصدر: %1$s · %2$s', 'ncpd' ), $s['source'], $s['date'] ) ) );
-		} else {
-			printf( '<div class="ncpd-stat__src">%s</div>', esc_html__( 'بانتظار الرقم الموثّق ومصدره', 'ncpd' ) );
-		}
-		echo '</div>';
-	}
-	echo '</div>';
+	?>
+  <section class="hero" aria-labelledby="home-h1">
+    <div class="wrap">
+      <div>
+        <h1 id="home-h1" tabindex="-1"><?php esc_html_e( 'حقوقك وخدماتك في مكان واحد', 'ncpd' ); ?></h1>
+        <p class="hero-lead"><?php esc_html_e( 'اعرف حقوقك وفق القانون، وقدّم طلبك أو شكواك، وتابع ما يقدمه المجلس للأشخاص ذوي الإعاقة وأسرهم في كل المحافظات.', 'ncpd' ); ?></p>
+        <form class="search" role="search" method="get" action="<?php echo esc_url( ncpd_home_url() ); ?>">
+          <label for="q" class="sr-only"><?php esc_html_e( 'ابحث في الموقع', 'ncpd' ); ?></label>
+          <input id="q" type="search" name="s" placeholder="<?php esc_attr_e( 'ابحث عن خدمة أو قانون أو خبر', 'ncpd' ); ?>">
+          <button class="btn btn-primary" type="submit"><?php esc_html_e( 'بحث', 'ncpd' ); ?></button>
+        </form>
+        <ul class="chips" aria-label="<?php esc_attr_e( 'عمليات بحث شائعة', 'ncpd' ); ?>">
+          <li><a href="<?php echo esc_url( ncpd_page_url( 'e-services/complaints' ) ); ?>"><?php esc_html_e( 'بطاقة الخدمات المتكاملة', 'ncpd' ); ?></a></li>
+          <li><a href="<?php echo esc_url( ncpd_page_url( 'e-services/complaints' ) ); ?>"><?php esc_html_e( 'الإعفاء الجمركي', 'ncpd' ); ?></a></li>
+          <li><a href="<?php echo esc_url( ncpd_page_url( 'e-services/complaints' ) ); ?>"><?php esc_html_e( 'نسبة الـ٥٪ في التوظيف', 'ncpd' ); ?></a></li>
+          <li><a href="<?php echo esc_url( ncpd_page_url( 'legislation/disability-rights-law' ) ); ?>"><?php esc_html_e( 'القانون ١٠ لسنة ٢٠١٨', 'ncpd' ); ?></a></li>
+        </ul>
+      </div>
+      <div class="signer">
+        <div class="signer-empty">
+          <span class="ico"><?php echo ncpd_icon( 'sign' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+          <h2><?php esc_html_e( 'ترجمة الصفحة بلغة الإشارة', 'ncpd' ); ?></h2>
+          <p><?php esc_html_e( 'فيديو ترجمة هذه الصفحة بلغة الإشارة المصرية قيد الإعداد، وسيُنشر هنا مع ترجمة نصية.', 'ncpd' ); ?></p>
+          <a href="<?php echo esc_url( ncpd_page_url( 'e-services/sign-language' ) ); ?>"><?php esc_html_e( 'اطلب ترجمة بلغة الإشارة', 'ncpd' ); ?></a>
+        </div>
+      </div>
+    </div>
+  </section>
+	<?php
 	return ob_get_clean();
 }
 
-/* ─────────────────── Inner page: crumbs, sidebar, empty state ─────────────────── */
-
-function ncpd_render_breadcrumbs() {
-	$post = get_queried_object();
-	if ( ! $post instanceof WP_Post ) {
-		return '';
+function ncpd_render_home_paths() {
+	$paths = array(
+		array( 'e-services/complaints', __( 'شخص ذو إعاقة', 'ncpd' ), __( 'حقوقك، خدماتك، وفرص العمل', 'ncpd' ), 'person' ),
+		array( 'e-services/complaints', __( 'أسرة أو مقدم رعاية', 'ncpd' ), __( 'الدعم والإرشاد والتعليم الدامج', 'ncpd' ), 'family' ),
+		array( 'e-services/complaints', __( 'جهة عمل أو مؤسسة', 'ncpd' ), __( 'التوظيف وإتاحة بيئة العمل', 'ncpd' ), 'building' ),
+		array( 'publications/guides', __( 'باحث أو إعلامي', 'ncpd' ), __( 'التقارير والإحصاءات والأخبار', 'ncpd' ), 'chart' ),
+	);
+	$out = '<section class="section" aria-labelledby="paths-title"><div class="wrap"><h2 id="paths-title">' . esc_html__( 'ابدأ من حيث أنت', 'ncpd' ) . '</h2>'
+		. '<nav class="paths" aria-label="' . esc_attr__( 'مسارات حسب المستخدم', 'ncpd' ) . '">';
+	foreach ( $paths as list( $path, $title, $sub, $icon ) ) {
+		$out .= '<a href="' . esc_url( ncpd_page_url( $path ) ) . '"><span class="ico">' . ncpd_icon( $icon ) . '</span><strong>' . esc_html( $title ) . '</strong><small>' . esc_html( $sub ) . '</small></a>';
 	}
-	$items = array( array( ncpd_home_url(), __( 'الرئيسية', 'ncpd' ) ) );
-	foreach ( array_reverse( get_post_ancestors( $post ) ) as $id ) {
-		$items[] = array( get_permalink( $id ), get_the_title( $id ) );
-	}
-	$out = '<nav class="ncpd-crumbs" aria-label="' . esc_attr__( 'مسار التنقل', 'ncpd' ) . '"><ol>';
-	foreach ( $items as list( $url, $title ) ) {
-		$out .= '<li><a href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a></li>';
-	}
-	$out .= '<li aria-current="page">' . esc_html( get_the_title( $post ) ) . '</li></ol></nav>';
-	return $out;
+	return $out . '</nav></div></section>';
 }
 
-function ncpd_render_sidebar() {
-	$post = get_queried_object();
-	$c    = ncpd_contact();
-	$out  = '';
-	if ( $post instanceof WP_Post && 'page' === $post->post_type ) {
-		$ancestors = get_post_ancestors( $post );
-		$top       = $ancestors ? end( $ancestors ) : $post->ID;
-		$children  = get_pages(
-			array(
-				'parent'      => $top,
-				'sort_column' => 'menu_order',
-			)
-		);
-		if ( $children ) {
-			$out .= '<nav class="ncpd-side" aria-labelledby="ncpd-side-h"><h2 id="ncpd-side-h">' . esc_html__( 'في هذا القسم', 'ncpd' ) . '</h2><ul>';
-			foreach ( $children as $child ) {
-				$current = $child->ID === $post->ID ? ' aria-current="page"' : '';
-				$out    .= '<li><a href="' . esc_url( get_permalink( $child ) ) . '"' . $current . '>' . esc_html( get_the_title( $child ) ) . '</a></li>';
-			}
-			$out .= '</ul></nav>';
-		}
+function ncpd_render_home_services() {
+	$items = array(
+		array( __( 'بطاقة الخدمات المتكاملة', 'ncpd' ), __( 'الشروط والمستندات وأماكن التقديم', 'ncpd' ), __( 'التفاصيل', 'ncpd' ) , 'card' ),
+		array( __( 'تقديم شكوى أو بلاغ', 'ncpd' ), __( 'عند التعرض لتمييز أو تعذر الحصول على حق', 'ncpd' ), __( 'قدّم الآن', 'ncpd' ) , 'complaint' ),
+		array( __( 'الإعفاء الجمركي للسيارات المجهزة', 'ncpd' ), __( 'خطوات الطلب والجهات المختصة', 'ncpd' ), __( 'التفاصيل', 'ncpd' ) , 'car' ),
+		array( __( 'التوظيف ونسبة الـ٥٪', 'ncpd' ), __( 'فرص العمل المتاحة وحقوقك عند التعيين', 'ncpd' ), __( 'التفاصيل', 'ncpd' ) , 'work' ),
+		array( __( 'الاستشارات القانونية', 'ncpd' ), __( 'اسأل عن حقك واحصل على رد مكتوب', 'ncpd' ), __( 'اطلب استشارة', 'ncpd' ) , 'scale' ),
+		array( __( 'دليل الخدمات بالمحافظات', 'ncpd' ), __( 'مكاتب وجهات الخدمة الأقرب إليك', 'ncpd' ), __( 'ابحث في الدليل', 'ncpd' ) , 'pin' ),
+	);
+	$url = esc_url( ncpd_page_url( 'e-services/complaints' ) );
+	$out = '<section class="section tight" aria-labelledby="svc-title"><div class="wrap"><div class="sec-head"><h2 id="svc-title">' . esc_html__( 'الخدمات الأكثر طلبًا', 'ncpd' ) . '</h2><a href="' . $url . '">' . esc_html__( 'كل الخدمات', 'ncpd' ) . '</a></div><ul class="services">';
+	foreach ( $items as list( $title, $desc, $go, $icon ) ) {
+		$out .= '<li><a href="' . $url . '"><span class="ico">' . ncpd_icon( $icon ) . '</span><div><h3>' . esc_html( $title ) . '</h3><p>' . esc_html( $desc ) . '</p></div><span class="go">' . esc_html( $go ) . '</span></a></li>';
 	}
-	$out .= '<div class="ncpd-side"><div class="ncpd-help"><strong>' . esc_html__( 'تحتاج مساعدة؟', 'ncpd' ) . '</strong>'
-		. esc_html__( 'الخط الساخن', 'ncpd' ) . ' <a href="tel:' . esc_attr( $c['hotline'] ) . '">' . esc_html( $c['hotline'] ) . '</a><br>'
-		. '<a href="tel:' . esc_attr( $c['phone'] ) . '">' . esc_html( $c['phone'] ) . '</a><br>'
-		. '<a href="mailto:' . esc_attr( $c['email'] ) . '">' . esc_html( $c['email'] ) . '</a><br>'
-		. esc_html( $c['hours'] ) . '</div></div>';
-	return $out;
+	return $out . '</ul></div></section>';
 }
 
-/**
- * Shown on a page with no content: its sub-pages as cards if it has any,
- * otherwise a designed empty state. Renders nothing once the page has content.
- */
-function ncpd_render_empty_state() {
-	$post = get_queried_object();
-	if ( ! $post instanceof WP_Post || '' !== trim( $post->post_content ) ) {
+/** Latest news: real posts when published; until then the wireframe's slots. */
+function ncpd_render_home_news() {
+	$news_url = esc_url( ncpd_page_url( 'media/news' ) );
+	$posts    = get_posts( array( 'numberposts' => 4, 'post_status' => 'publish', 'suppress_filters' => false ) );
+	$img      = static function ( $post, $size, $fallback_html ) {
+		return has_post_thumbnail( $post ) ? get_the_post_thumbnail( $post, $size, array( 'loading' => 'lazy' ) ) : $fallback_html;
+	};
+	ob_start();
+	?>
+  <section class="section" aria-labelledby="news-title">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="news-title"><?php esc_html_e( 'أخبار المجلس', 'ncpd' ); ?></h2><a href="<?php echo $news_url; // phpcs:ignore ?>"><?php esc_html_e( 'كل الأخبار', 'ncpd' ); ?></a></div>
+      <div class="news-grid">
+        <div>
+	<?php if ( $posts ) : ?>
+		<?php $f = array_shift( $posts ); ?>
+          <article class="feature">
+            <?php echo $img( $f, 'large', '' ); // phpcs:ignore ?>
+            <p class="meta"><?php echo esc_html( ncpd_digits( get_the_date( 'j F Y', $f ) ) ); ?></p>
+            <h3><a href="<?php echo esc_url( get_permalink( $f ) ); ?>"><?php echo esc_html( get_the_title( $f ) ); ?></a></h3>
+            <?php if ( has_excerpt( $f ) ) : ?><p><?php echo esc_html( get_the_excerpt( $f ) ); ?></p><?php endif; ?>
+          </article>
+		<?php if ( $posts ) : ?>
+          <ul class="news-list">
+			<?php foreach ( $posts as $p ) : ?>
+            <li><?php echo $img( $p, 'medium', '' ); // phpcs:ignore ?><p class="meta"><?php echo esc_html( ncpd_digits( get_the_date( 'j F Y', $p ) ) ); ?></p><a href="<?php echo esc_url( get_permalink( $p ) ); ?>"><?php echo esc_html( get_the_title( $p ) ); ?></a></li>
+			<?php endforeach; ?>
+          </ul>
+		<?php endif; ?>
+	<?php else : ?>
+          <div class="empty">
+            <span class="ico"><?php echo ncpd_icon( 'news' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+            <h3><?php esc_html_e( 'لا توجد أخبار منشورة بعد', 'ncpd' ); ?></h3>
+            <p><?php esc_html_e( 'تظهر هنا أحدث أخبار المجلس فور نشرها.', 'ncpd' ); ?></p>
+          </div>
+	<?php endif; ?>
+        </div>
+        <aside class="events" aria-labelledby="ev-title">
+          <h2 id="ev-title" style="font-size:1.2rem"><?php esc_html_e( 'الفعاليات القادمة', 'ncpd' ); ?></h2>
+          <div class="empty empty-sm">
+            <span class="ico"><?php echo ncpd_icon( 'calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+            <p><?php esc_html_e( 'لا توجد فعاليات معلنة حاليًا. تُنشر الفعاليات القادمة هنا فور الإعلان عنها.', 'ncpd' ); ?></p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+	<?php
+	return ob_get_clean();
+}
+
+function ncpd_render_home_help() {
+	$c = ncpd_contact();
+	return '<section class="help" aria-labelledby="help-title"><div class="wrap">'
+		. '<div><h2 id="help-title">' . esc_html__( 'تعرضت لتمييز أو تعذّر عليك الحصول على خدمة؟', 'ncpd' ) . '</h2><p>' . esc_html__( 'المجلس يستقبل الشكاوى ويتابعها مع الجهات المعنية.', 'ncpd' ) . '</p></div>'
+		. '<div class="help-actions">'
+		. '<a class="btn btn-accent" href="' . esc_url( ncpd_page_url( 'e-services/complaints' ) ) . '">' . esc_html__( 'قدّم شكوى', 'ncpd' ) . '</a>'
+		. '<a class="btn btn-ghost" href="tel:' . esc_attr( $c['hotline'] ) . '">' . esc_html__( 'الخط الساخن:', 'ncpd' ) . ' ' . esc_html( $c['hotline'] ) . '</a>'
+		. '<a class="btn btn-ghost" href="' . esc_url( ncpd_page_url( 'contact/contact-details' ) ) . '">' . esc_html__( 'وسائل التواصل الأخرى', 'ncpd' ) . '</a>'
+		. '</div></div></section>';
+}
+
+function ncpd_render_home_partners() {
+	$partners = array(); // [ name, logo URL, site URL ] — filled once the list of related bodies is approved.
+	if ( ! $partners ) {
 		return '';
 	}
-	$children = 'page' === $post->post_type ? get_pages(
-		array(
-			'parent'      => $post->ID,
-			'sort_column' => 'menu_order',
-		)
-	) : array();
-	if ( $children ) {
-		$out = '<ul class="ncpd-grid ncpd-grid--2" style="list-style:none;padding:0">';
-		foreach ( $children as $child ) {
-			$out .= '<li><a class="ncpd-card ncpd-cardlink" href="' . esc_url( get_permalink( $child ) ) . '"><h2 style="font-size:18px;margin:0 0 6px">' . esc_html( get_the_title( $child ) ) . '</h2>'
-				. ( $child->post_excerpt ? '<p>' . esc_html( $child->post_excerpt ) . '</p>' : '' ) . '</a></li>';
+	return '<section class="section" aria-labelledby="partners-title"><div class="wrap"><h2 id="partners-title">' . esc_html__( 'جهات ذات صلة', 'ncpd' ) . '</h2><div class="partners">'
+		. implode( '', array_map( static fn( $x ) => '<a href="' . esc_url( $x[2] ) . '" rel="noopener external"><img src="' . esc_url( $x[1] ) . '" alt="' . esc_attr( $x[0] ) . '" loading="lazy"></a>', $partners ) )
+		. '</div></div></section>';
+}
+
+/* ───────────────────────── Inner pages ───────────────────────── */
+
+/** Page head: breadcrumbs, the page's single H1, and — once the page has content — its summary and sign-language link. */
+function ncpd_render_page_head() {
+	$obj   = get_queried_object();
+	$title = '';
+	$lead  = '';
+	$trail = array();
+
+	if ( is_404() ) {
+		$title = __( 'الصفحة غير موجودة', 'ncpd' );
+	} elseif ( is_search() ) {
+		/* translators: %s: search terms */
+		$title = sprintf( __( 'نتائج البحث عن: %s', 'ncpd' ), get_search_query() );
+	} elseif ( $obj instanceof WP_Post ) {
+		$title = get_the_title( $obj );
+		foreach ( array_reverse( get_post_ancestors( $obj ) ) as $id ) {
+			$trail[] = get_the_title( $id );
 		}
-		return $out . '</ul>';
+		if ( 'post' === $obj->post_type ) {
+			$news    = ncpd_page( 'media' );
+			$trail[] = $news ? get_the_title( $news ) : '';
+			$lead    = ncpd_digits( get_the_date( 'j F Y', $obj ) );
+		} elseif ( '' !== trim( $obj->post_content ) ) {
+			$lead = $obj->post_excerpt;
+		}
+	} elseif ( is_archive() ) {
+		$title = wp_strip_all_tags( get_the_archive_title() );
+	} else {
+		$title = __( 'آخر المنشورات', 'ncpd' );
+	}
+	$trail = array_filter( $trail );
+
+	ob_start();
+	?>
+  <section class="page-head">
+    <div class="wrap">
+      <div>
+        <nav class="crumbs" aria-label="<?php esc_attr_e( 'مسار التنقل', 'ncpd' ); ?>"><ol><li><a href="<?php echo esc_url( ncpd_home_url() ); ?>"><?php esc_html_e( 'الرئيسية', 'ncpd' ); ?></a></li><?php foreach ( $trail as $t ) : ?><li><?php echo esc_html( $t ); ?></li><?php endforeach; ?><li aria-current="page"><?php echo esc_html( $title ); ?></li></ol></nav>
+        <h1 tabindex="-1"><?php echo esc_html( $title ); ?></h1>
+        <?php if ( $lead ) : ?><p><?php echo esc_html( $lead ); ?></p><?php endif; ?>
+      </div>
+    </div>
+  </section>
+	<?php
+	return ob_get_clean();
+}
+
+/** "Coming soon" state, shown on a page with nothing published yet (and on 404 with its own copy). */
+function ncpd_render_soon() {
+	$obj = get_queried_object();
+	if ( ! is_404() && ( ! $obj instanceof WP_Post || '' !== trim( $obj->post_content ) ) ) {
+		return '';
 	}
 	$c = ncpd_contact();
-	return '<div class="ncpd-empty"><h2 style="font-size:18px;margin:0 0 6px">' . esc_html__( 'لم يُنشر محتوى هذا القسم بعد', 'ncpd' ) . '</h2><p>'
-		. esc_html__( 'نعمل على إعداد هذه الصفحة. للاستفسار تواصل معنا على الخط الساخن', 'ncpd' )
-		. ' <a href="tel:' . esc_attr( $c['hotline'] ) . '">' . esc_html( $c['hotline'] ) . '</a> '
-		. esc_html__( 'أو عبر البريد', 'ncpd' ) . ' <a href="mailto:' . esc_attr( $c['email'] ) . '">' . esc_html( $c['email'] ) . '</a>.</p></div>';
+	ob_start();
+	?>
+        <div class="soon" role="status">
+          <div class="soon-mark" aria-hidden="true"></div>
+	<?php if ( is_404() ) : ?>
+          <h2><?php esc_html_e( 'لم نعثر على هذه الصفحة', 'ncpd' ); ?></h2>
+          <p><?php esc_html_e( 'ربما تغيّر عنوانها أو حُذفت. جرّب البحث أو ارجع إلى الصفحة الرئيسية.', 'ncpd' ); ?></p>
+	<?php else : ?>
+          <h2><?php esc_html_e( 'قريبًا', 'ncpd' ); ?></h2>
+          <p class="soon-en" lang="en">Coming soon</p>
+          <p><?php esc_html_e( 'نعمل على تجهيز محتوى هذه الصفحة، وسيكون متاحًا قريبًا.', 'ncpd' ); ?></p>
+	<?php endif; ?>
+          <div class="soon-actions">
+            <a class="btn btn-primary" href="<?php echo esc_url( ncpd_home_url() ); ?>"><?php esc_html_e( 'العودة إلى الصفحة الرئيسية', 'ncpd' ); ?></a>
+            <a class="btn btn-ghost" href="<?php echo esc_url( ncpd_page_url( 'contact/contact-details' ) ); ?>"><?php esc_html_e( 'اتصل بنا', 'ncpd' ); ?></a>
+          </div>
+          <p class="meta" style="margin:20px auto 0"><?php esc_html_e( 'للاستفسار العاجل: الخط الساخن', 'ncpd' ); ?> <a href="tel:<?php echo esc_attr( $c['hotline'] ); ?>"><?php echo esc_html( $c['hotline'] ); ?></a></p>
+        </div>
+	<?php
+	return ob_get_clean();
+}
+
+/* ───────────────────────── Contact pages (content blocks placed by scripts/seed-pages.php) ───────────────────────── */
+
+function ncpd_render_contact_info() {
+	$c = ncpd_contact();
+	ob_start();
+	?>
+        <div class="grid-4" style="margin-bottom:32px">
+          <div class="panel channel"><span class="ico"><?php echo ncpd_icon( 'hotline' ); // phpcs:ignore ?></span><div><span class="meta"><?php esc_html_e( 'الخط الساخن', 'ncpd' ); ?></span><br><a href="tel:<?php echo esc_attr( $c['hotline'] ); ?>"><?php echo esc_html( $c['hotline'] ); ?></a></div></div>
+          <div class="panel channel"><span class="ico"><?php echo ncpd_icon( 'phone' ); // phpcs:ignore ?></span><div><span class="meta"><?php esc_html_e( 'الهاتف', 'ncpd' ); ?></span><br><a href="tel:<?php echo esc_attr( $c['phone'] ); ?>" dir="ltr"><?php echo esc_html( $c['phone'] ); ?></a></div></div>
+          <div class="panel channel"><span class="ico"><?php echo ncpd_icon( 'sign' ); // phpcs:ignore ?></span><div><span class="meta"><?php esc_html_e( 'مترجم لغة الإشارة', 'ncpd' ); ?></span><br><a href="<?php echo esc_url( ncpd_page_url( 'e-services/sign-language' ) ); ?>"><?php esc_html_e( 'اطلب ترجمة', 'ncpd' ); ?></a></div></div>
+          <div class="panel channel"><span class="ico"><?php echo ncpd_icon( 'mail' ); // phpcs:ignore ?></span><div><span class="meta"><?php esc_html_e( 'البريد الإلكتروني', 'ncpd' ); ?></span><br><a href="mailto:<?php echo esc_attr( $c['email'] ); ?>" dir="ltr"><?php echo esc_html( $c['email'] ); ?></a></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <h2 style="font-size:1.3rem"><?php esc_html_e( 'مواعيد العمل الرسمية', 'ncpd' ); ?></h2>
+            <p style="margin-bottom:6px"><?php esc_html_e( 'من ٩:٣٠ صباحًا حتى ٣:٣٠ مساءً', 'ncpd' ); ?></p>
+            <p class="meta" style="margin:0"><?php esc_html_e( 'أيام العمل الرسمية · الخط الساخن متاح خلال مواعيد العمل', 'ncpd' ); ?></p>
+          </div>
+          <div class="panel">
+            <h2 style="font-size:1.3rem"><?php esc_html_e( 'المقر الرئيسي', 'ncpd' ); ?></h2>
+            <p style="margin-bottom:6px"><?php echo esc_html( $c['address'] ); ?></p>
+            <p style="margin:0"><a href="<?php echo esc_url( ncpd_map_url( $c['address'] ) ); ?>" rel="noopener external"><?php esc_html_e( 'عرض على الخريطة', 'ncpd' ); ?></a></p>
+          </div>
+        </div>
+        <h2 style="font-size:1.3rem;margin-top:40px"><?php esc_html_e( 'تابعنا على التواصل الاجتماعي', 'ncpd' ); ?></h2>
+        <div class="empty empty-sm">
+          <p><?php esc_html_e( 'تُنشر هنا روابط حسابات المجلس الرسمية بعد التحقق منها. إلى ذلك الحين، أي حساب يحمل اسم المجلس غير معتمد ما لم يُعلن عنه في هذه الصفحة.', 'ncpd' ); ?></p>
+        </div>
+	<?php
+	return ob_get_clean();
+}
+
+/** Google Maps search link for an address (opens in the visitor's maps app). */
+function ncpd_map_url( $address ) {
+	return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( $address );
+}
+
+function ncpd_render_contact_form() {
+	$c = ncpd_contact();
+	ob_start();
+	?>
+        <div class="empty" style="max-width:720px">
+          <span class="ico"><?php echo ncpd_icon( 'mail' ); // phpcs:ignore ?></span>
+          <h2><?php esc_html_e( 'النموذج الإلكتروني قيد الإعداد', 'ncpd' ); ?></h2>
+          <p><?php esc_html_e( 'إلى أن يُفعَّل النموذج، راسلنا على البريد', 'ncpd' ); ?> <a href="mailto:<?php echo esc_attr( $c['email'] ); ?>" dir="ltr"><?php echo esc_html( $c['email'] ); ?></a> <?php esc_html_e( 'أو اتصل بالخط الساخن', 'ncpd' ); ?> <a href="tel:<?php echo esc_attr( $c['hotline'] ); ?>"><?php echo esc_html( $c['hotline'] ); ?></a>.</p>
+          <p class="meta" style="margin:0"><?php esc_html_e( 'للشكاوى استخدم', 'ncpd' ); ?> <a href="<?php echo esc_url( ncpd_page_url( 'e-services/complaints' ) ); ?>"><?php esc_html_e( 'منظومة الشكاوى والحماية', 'ncpd' ); ?></a> <?php esc_html_e( 'لتحصل على رقم متابعة.', 'ncpd' ); ?></p>
+        </div>
+	<?php
+	return ob_get_clean();
+}
+
+function ncpd_render_branches_map() {
+	$c = ncpd_contact();
+	ob_start();
+	?>
+        <div class="grid-2">
+          <div class="panel">
+            <h2 style="font-size:1.3rem"><?php esc_html_e( 'المقر الرئيسي — القاهرة', 'ncpd' ); ?></h2>
+            <p class="meta"><?php echo esc_html( $c['address'] ); ?><br><?php esc_html_e( 'الخط الساخن', 'ncpd' ); ?> <a href="tel:<?php echo esc_attr( $c['hotline'] ); ?>"><?php echo esc_html( $c['hotline'] ); ?></a> · <a href="tel:<?php echo esc_attr( $c['phone'] ); ?>" dir="ltr"><?php echo esc_html( $c['phone'] ); ?></a></p>
+            <p style="margin:10px 0 0"><a href="<?php echo esc_url( ncpd_map_url( $c['address'] ) ); ?>" rel="noopener external"><?php esc_html_e( 'عرض على الخريطة', 'ncpd' ); ?></a></p>
+          </div>
+          <div class="empty">
+            <span class="ico"><?php echo ncpd_icon( 'pin' ); // phpcs:ignore ?></span>
+            <h2><?php esc_html_e( 'فروع المحافظات', 'ncpd' ); ?></h2>
+            <p><?php esc_html_e( 'تُنشر هنا عناوين فروع المجلس في المحافظات ومواعيد عملها وخريطتها بعد التحقق من بياناتها.', 'ncpd' ); ?></p>
+          </div>
+        </div>
+	<?php
+	return ob_get_clean();
 }
 
 /* ───────────────────────── Registration ───────────────────────── */
+
+function ncpd_blocks() {
+	return array(
+		'header'         => array( 'Header', 'ncpd_render_header' ),
+		'footer'         => array( 'Footer', 'ncpd_render_footer' ),
+		'home-hero'      => array( 'Home: hero', 'ncpd_render_home_hero' ),
+		'home-paths'     => array( 'Home: start where you are', 'ncpd_render_home_paths' ),
+		'home-services'  => array( 'Home: most requested services', 'ncpd_render_home_services' ),
+		'home-news'      => array( 'Home: news and events', 'ncpd_render_home_news' ),
+		'home-help'      => array( 'Home: complaint band', 'ncpd_render_home_help' ),
+		'home-partners'  => array( 'Home: related bodies', 'ncpd_render_home_partners' ),
+		'page-head'      => array( 'Page head', 'ncpd_render_page_head' ),
+		'soon'           => array( 'Coming soon', 'ncpd_render_soon' ),
+		'contact-info'   => array( 'Contact details', 'ncpd_render_contact_info' ),
+		'contact-form'   => array( 'Contact form', 'ncpd_render_contact_form' ),
+		'branches-map'   => array( 'Branches map', 'ncpd_render_branches_map' ),
+	);
+}
 
 add_action(
 	'init',
@@ -485,16 +629,7 @@ add_action(
 			NCPD_THEME_VERSION,
 			true
 		);
-
-		$blocks = array(
-			'header'      => array( 'Header', 'ncpd_render_header' ),
-			'footer'      => array( 'Footer', 'ncpd_render_footer' ),
-			'stats'       => array( 'Statistics', 'ncpd_render_stats' ),
-			'breadcrumbs' => array( 'Breadcrumbs', 'ncpd_render_breadcrumbs' ),
-			'sidebar'     => array( 'In this section', 'ncpd_render_sidebar' ),
-			'empty-state' => array( 'Empty state / sub-pages', 'ncpd_render_empty_state' ),
-		);
-		foreach ( $blocks as $name => list( $title, $cb ) ) {
+		foreach ( ncpd_blocks() as $name => list( $title, $cb ) ) {
 			register_block_type(
 				'ncpd/' . $name,
 				array(
@@ -515,16 +650,7 @@ add_action(
 	static function () {
 		wp_add_inline_script(
 			'ncpd-blocks-editor',
-			'window.ncpdBlocks = ' . wp_json_encode(
-				array(
-					'header'      => 'Header',
-					'footer'      => 'Footer',
-					'stats'       => 'Statistics',
-					'breadcrumbs' => 'Breadcrumbs',
-					'sidebar'     => 'In this section',
-					'empty-state' => 'Empty state / sub-pages',
-				)
-			) . ';',
+			'window.ncpdBlocks = ' . wp_json_encode( array_map( static fn( $b ) => $b[0], ncpd_blocks() ) ) . ';',
 			'before'
 		);
 	}
